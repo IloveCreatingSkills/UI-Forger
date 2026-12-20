@@ -23,7 +23,8 @@ import slice_ui
 from slice_ui import Insets, UsageError
 
 GAP = 16
-STRETCH_FACTORS = {"button": ((2.0, 1.0), (1.2, 1.8)), "panel": ((1.5, 0.75), (0.8, 1.2))}
+STRETCH_FACTORS = {"button": ((2.0, 1.0), (1.2, 1.8)), "panel": ((1.5, 0.75), (0.8, 1.2)),
+                   "title-plate": ((1.6, 1.0), (0.8, 1.0))}
 
 
 def background(width: int, height: int, mode: str) -> bytearray:
@@ -95,10 +96,17 @@ def build_sheet(kit_dir: str, width: int = 1200, bg: str = "checker") -> Tuple[i
     by_comp: Dict[str, List[Dict]] = {}
     for entry in manifest["assets"]:
         by_comp.setdefault(entry["component"], []).append(entry)
+    icon_group: List[Tuple[int, int, bytes]] = []
     for comp, entries in by_comp.items():
-        groups.append([(img.width, img.height, img.rgba) for img in (_load(kit_dir, e) for e in entries)])
+        items = [(img.width, img.height, img.rgba) for img in (_load(kit_dir, e) for e in entries)]
+        if entries[0].get("kind") == "icon":
+            icon_group += items          # all glyph icons flow together in one block
+        else:
+            groups.append(items)
+    if icon_group:
+        groups.append(icon_group)
     stretch_group: List[Tuple[int, int, bytes]] = []
-    for comp in ("button", "panel"):
+    for comp in ("button", "panel", "title-plate"):
         entries = [e for e in by_comp.get(comp, []) if e["state"] == "normal"]
         if entries:
             img = _load(kit_dir, entries[0])

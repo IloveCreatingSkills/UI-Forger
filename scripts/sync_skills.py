@@ -4,7 +4,7 @@
 Source of truth: skills/ui-forger (Claude Code).
 1. Copies examples/simple-panel/README.md to
    skills/ui-forger/references/worked_example.md.
-2. Mirrors skills/ui-forger/references/ and scripts/ into
+2. Mirrors skills/ui-forger/references/, scripts/ and luau/ into
    .agents/skills/ui-forger/ (Codex), including all subfolders (scripts/forge/,
    scripts/forge/themes/). __pycache__ folders and *.pyc files are skipped.
    SKILL.md is not copied: the Codex copy has an extra "Tooling notes (Codex)"
@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLAUDE = os.path.join(ROOT, "skills", "ui-forger")
 CODEX = os.path.join(ROOT, ".agents", "skills", "ui-forger")
 COPIES = [("examples/simple-panel/README.md", "references/worked_example.md")]
-MIRRORED = ["references", "scripts"]
+MIRRORED = ["references", "scripts", "luau"]
 
 
 def rel(path):
@@ -82,7 +82,7 @@ def main():
     for src, dst in COPIES:
         changed += copy_if_different(os.path.join(ROOT, src), os.path.join(CLAUDE, dst), a.check)
 
-    print("Step 2: mirror references/ and scripts/ into the Codex skill")
+    print("Step 2: mirror references/, scripts/ and luau/ into the Codex skill")
     for folder in MIRRORED:
         src_dir = os.path.join(CLAUDE, folder)
         codex_dir = os.path.join(CODEX, folder)

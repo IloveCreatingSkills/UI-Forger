@@ -1040,6 +1040,776 @@
       "state": "disabled",
       "stretch": "both",
       "pixel_ratio": 1
+    },
+    {
+      "name": "neon-title-plate",
+      "file": "neon-title-plate.png",
+      "size": [
+        192,
+        44
+      ],
+      "nine_slice_LTRB": [
+        19,
+        21,
+        19,
+        22
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(19, 21, 173, 22)",
+        "unity_border_LBRT": [
+          19,
+          22,
+          19,
+          21
+        ],
+        "godot_patch_margin_LTRB": [
+          19,
+          21,
+          19,
+          22
+        ],
+        "unreal_margin_LTRB": [
+          0.099,
+          0.4773,
+          0.099,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 21 19 22 19 fill / 21px 19px 22px 19px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          19,
+          21,
+          19,
+          22
+        ]
+      },
+      "component": "title-plate",
+      "state": "normal",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-button",
+      "file": "neon-icon-button.png",
+      "size": [
+        44,
+        44
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 29, 29)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.3409,
+          0.3409,
+          0.3409,
+          0.3409
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "icon-button",
+      "state": "normal",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-button--hover",
+      "file": "neon-icon-button--hover.png",
+      "size": [
+        44,
+        44
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 29, 29)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.3409,
+          0.3409,
+          0.3409,
+          0.3409
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "icon-button",
+      "state": "hover",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-button--pressed",
+      "file": "neon-icon-button--pressed.png",
+      "size": [
+        44,
+        44
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 29, 29)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.3409,
+          0.3409,
+          0.3409,
+          0.3409
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "icon-button",
+      "state": "pressed",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-button--disabled",
+      "file": "neon-icon-button--disabled.png",
+      "size": [
+        44,
+        44
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 29, 29)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.3409,
+          0.3409,
+          0.3409,
+          0.3409
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "icon-button",
+      "state": "disabled",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot-item",
+      "file": "neon-slot-item.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(13, 13, 51, 51)",
+        "unity_border_LBRT": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "godot_patch_margin_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "unreal_margin_LTRB": [
+          0.2031,
+          0.2031,
+          0.2031,
+          0.2031
+        ],
+        "css_border_image": "border-image: url(FILE) 13 13 13 13 fill / 13px 13px 13px 13px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "component": "slot-item",
+      "state": "normal",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot-item--hover",
+      "file": "neon-slot-item--hover.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(13, 13, 51, 51)",
+        "unity_border_LBRT": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "godot_patch_margin_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "unreal_margin_LTRB": [
+          0.2031,
+          0.2031,
+          0.2031,
+          0.2031
+        ],
+        "css_border_image": "border-image: url(FILE) 13 13 13 13 fill / 13px 13px 13px 13px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "component": "slot-item",
+      "state": "hover",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot-item--pressed",
+      "file": "neon-slot-item--pressed.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(13, 13, 51, 51)",
+        "unity_border_LBRT": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "godot_patch_margin_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "unreal_margin_LTRB": [
+          0.2031,
+          0.2031,
+          0.2031,
+          0.2031
+        ],
+        "css_border_image": "border-image: url(FILE) 13 13 13 13 fill / 13px 13px 13px 13px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "component": "slot-item",
+      "state": "pressed",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot-item--selected",
+      "file": "neon-slot-item--selected.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(13, 13, 51, 51)",
+        "unity_border_LBRT": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "godot_patch_margin_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "unreal_margin_LTRB": [
+          0.2031,
+          0.2031,
+          0.2031,
+          0.2031
+        ],
+        "css_border_image": "border-image: url(FILE) 13 13 13 13 fill / 13px 13px 13px 13px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "component": "slot-item",
+      "state": "selected",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot-item--disabled",
+      "file": "neon-slot-item--disabled.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(13, 13, 51, 51)",
+        "unity_border_LBRT": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "godot_patch_margin_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "unreal_margin_LTRB": [
+          0.2031,
+          0.2031,
+          0.2031,
+          0.2031
+        ],
+        "css_border_image": "border-image: url(FILE) 13 13 13 13 fill / 13px 13px 13px 13px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "component": "slot-item",
+      "state": "disabled",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-badge-socket",
+      "file": "neon-badge-socket.png",
+      "size": [
+        44,
+        44
+      ],
+      "component": "badge-socket",
+      "state": "normal",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-badge-socket--disabled",
+      "file": "neon-badge-socket--disabled.png",
+      "size": [
+        44,
+        44
+      ],
+      "component": "badge-socket",
+      "state": "disabled",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-close",
+      "file": "neon-icon-close.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-close",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-plus",
+      "file": "neon-icon-plus.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-plus",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-minus",
+      "file": "neon-icon-minus.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-minus",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-check",
+      "file": "neon-icon-check.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-check",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-arrow-left",
+      "file": "neon-icon-arrow-left.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-arrow-left",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-arrow-right",
+      "file": "neon-icon-arrow-right.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-arrow-right",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-arrow-up",
+      "file": "neon-icon-arrow-up.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-arrow-up",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-arrow-down",
+      "file": "neon-icon-arrow-down.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-arrow-down",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-star",
+      "file": "neon-icon-star.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-star",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-heart",
+      "file": "neon-icon-heart.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-heart",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-shield",
+      "file": "neon-icon-shield.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-shield",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-coin",
+      "file": "neon-icon-coin.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-coin",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-gear",
+      "file": "neon-icon-gear.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-gear",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-lock",
+      "file": "neon-icon-lock.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-lock",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-bolt",
+      "file": "neon-icon-bolt.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-bolt",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-home",
+      "file": "neon-icon-home.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-home",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-cart",
+      "file": "neon-icon-cart.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-cart",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-gift",
+      "file": "neon-icon-gift.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-gift",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-sword",
+      "file": "neon-icon-sword.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-sword",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-crosshair",
+      "file": "neon-icon-crosshair.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-crosshair",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-info",
+      "file": "neon-icon-info.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-info",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-icon-play",
+      "file": "neon-icon-play.png",
+      "size": [
+        64,
+        64
+      ],
+      "component": "icon-play",
+      "state": "normal",
+      "kind": "icon",
+      "stretch": "none",
+      "pixel_ratio": 1
     }
   ]
 }

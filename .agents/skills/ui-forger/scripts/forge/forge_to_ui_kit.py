@@ -11,19 +11,21 @@ What is filled in, and from where (nothing is invented):
   name, file                      from kit_manifest.json
   size [w, h]                     from kit_manifest.json, checked against the PNG header of every file
   nine_slice_LTRB                 the manifest insets of pieces that stretch (stretch = both or horizontal). Pieces with
-                                  stretch = none (the toggle knob) get no nine_slice, like an icon in the image route.
+                                  stretch = none (the toggle knob, the badge socket and the glyph icons) get no
+                                  nine_slice and no engines block, like an icon in the image route.
                                   A "horizontal" piece has a 1 px centre on the other axis: its margins are valid, but only
                                   the horizontal margins are meant to be stretched.
   engines.*                       the same six keys slice_ui.py export writes, computed from size + margins with the
                                   same formulas (Roblox Rect.new(l, t, w - r, h - b); Unity L,B,R,T; Godot and
                                   GameMaker L,T,R,B; Unreal fractions; CSS border-image with the literal word FILE).
   extra fields (not in the image route; consumers that ignore unknown keys are unaffected):
-    component, state, stretch     from the manifest (state: normal, hover, pressed, disabled, on)
+    component, state, stretch     from the manifest (state: normal, hover, pressed, disabled, on, selected)
+    kind                          "icon" for the glyph icons (fixed size, put them on top of a slot or button)
     pixel_ratio                   1 for a 1x kit, 2 for --scale 2, and so on
     engines.roblox_SliceScale     only when pixel_ratio is not 1: 1 / pixel_ratio (derived, NOT verified in Studio)
-Left out on purpose: bounding boxes and detection data (a forged kit has no source sheet), per-piece warnings, text and
-icons (a forged kit has none). The top-level "source" is the manifest file name and "scale" is always 1.0 (no resizing
-is done here; the pixel ratio is a separate field).
+Left out on purpose: bounding boxes and detection data (a forged kit has no source sheet), per-piece warnings and text
+(a forged kit has none; its icons are simple geometric glyphs). The top-level "source" is the manifest file name and
+"scale" is always 1.0 (no resizing is done here; the pixel ratio is a separate field).
 
 Exit codes: 0 ok, 1 usage or input error (nothing written), 2 with --strict when the manifest carried warnings.
 Only the Python standard library is used.
@@ -110,7 +112,7 @@ def convert_asset(kit_dir: str, asset: Dict[str, Any]) -> Dict[str, Any]:
         piece["engines"] = engine_values(w, h, l, t, r, b, ratio)
     elif stretch != "none":
         raise UsageError(f"{name}: unknown stretch value {stretch!r}")
-    for key in ("component", "state"):
+    for key in ("component", "state", "kind"):
         if key in asset:
             piece[key] = asset[key]
     piece["stretch"] = stretch

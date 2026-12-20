@@ -11,6 +11,7 @@
     "panel": "#fff0cf",
     "field": "#7a4a2e",
     "knob": "#ffffff",
+    "icon": "#ffffff",
     "text": "#3b2314"
   },
   "radius": 12,

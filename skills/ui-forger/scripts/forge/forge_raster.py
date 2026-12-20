@@ -15,7 +15,12 @@ Building blocks used by forge_ui.py, importable on their own:
                  conflation seam you get from drawing neighbouring anti-aliased shapes one after another.
                  to_rgba() returns straight-alpha 8-bit RGBA bytes.
 
-Everything is deterministic: same input, same bytes. No text or icon rendering exists in this module.
+  * Shapes       ShapeBuilder (v0.3) collects capsules (line segments with round caps), polylines with round joins,
+                 filled polygons (nonzero or even-odd), circles and arcs as scanline spans at the same supersampling
+                 and turns them into one anti-aliased Mask. Used by forge_icons.py for the glyph icons.
+
+Everything is deterministic: same input, same bytes. No text rendering exists in this module (glyph icons are drawn
+by forge_icons.py from these shape primitives).
 """
 from __future__ import annotations
 
@@ -538,3 +543,199 @@ class Canvas:
                 out.append(min(255, int(pb[x] * k + 0.5)))
                 out.append(min(255, ia))
         return bytes(out)
+
+
+# ------------------------------------------------------------------------------------- shapes (v0.3)
+
+Point = Tuple[float, float]
+
+
+def arc_points(cx: float, cy: float, r: float, a0: float, a1: float, steps: int = 0) -> List[Point]:
+    """Points on a circle arc from angle a0 to a1 (degrees, 0 = +x, 90 = down on screen), both ends included."""
+    if steps <= 0:
+        steps = max(4, int(math.ceil(abs(a1 - a0) / 5.0)))
+    out: List[Point] = []
+    for i in range(steps + 1):
+        a = math.radians(a0 + (a1 - a0) * i / steps)
+        out.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return out
+
+
+class ShapeBuilder:
+    """Collects strokes and fills as scanline spans and turns the union into one anti-aliased Mask.
+
+    Same sampling rule as rounded_rect_mask: ss x ss samples per pixel, sample centres at (i + 0.5) / ss, a sample on
+    an edge counts as inside. Everything added to one builder is a UNION (overlaps are not counted twice), so a
+    polyline made of many capsules has exact round joins and a closed outline has no seams.
+    """
+
+    def __init__(self, width: int, height: int, ss: int = 4) -> None:
+        if ss < 1:
+            raise ValueError("ss must be at least 1")
+        self.width, self.height, self.ss = width, height, ss
+        self._rows: List[List[Tuple[int, int]]] = [[] for _ in range(height * ss)]
+
+    # -- helpers
+    def _put(self, sy: int, left: float, right: float) -> None:
+        ss = self.ss
+        a = max(0, math.ceil(left * ss - 0.5 - EPS))
+        b = min(self.width * ss, math.floor(right * ss - 0.5 + EPS) + 1)
+        if b > a:
+            self._rows[sy].append((a, b))
+
+    def _row_range(self, y_lo: float, y_hi: float) -> range:
+        ss = self.ss
+        lo = max(0, math.ceil(y_lo * ss - 0.5 - EPS))
+        hi = min(self.height * ss - 1, math.floor(y_hi * ss - 0.5 + EPS))
+        return range(lo, hi + 1)
+
+    # -- primitives
+    def add_capsule(self, x0: float, y0: float, x1: float, y1: float, r: float) -> None:
+        """A segment grown by r: a stadium with round caps. r <= 0 adds nothing; x0,y0 == x1,y1 gives a disc."""
+        if r <= 0:
+            return
+        ss = self.ss
+        length = math.hypot(x1 - x0, y1 - y0)
+        body: List[Point] = []
+        if length > EPS:
+            nx, ny = -(y1 - y0) / length * r, (x1 - x0) / length * r
+            body = [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
+        ends = ((x0, y0),) if length <= EPS else ((x0, y0), (x1, y1))
+        for sy in self._row_range(min(y0, y1) - r, max(y0, y1) + r):
+            yc = (sy + 0.5) / ss
+            left, right = math.inf, -math.inf
+            for cx, cy in ends:
+                d = yc - cy
+                if abs(d) <= r:
+                    dx = math.sqrt(max(0.0, r * r - d * d))
+                    left, right = min(left, cx - dx), max(right, cx + dx)
+            for i in range(len(body)):
+                (xa, ya), (xb, yb) = body[i], body[(i + 1) % 4]
+                if abs(ya - yb) < EPS:
+                    if abs(yc - ya) <= EPS:
+                        left, right = min(left, xa, xb), max(right, xa, xb)
+                elif min(ya, yb) <= yc <= max(ya, yb):
+                    x = xa + (yc - ya) * (xb - xa) / (yb - ya)
+                    left, right = min(left, x), max(right, x)
+            if right >= left:
+                self._put(sy, left, right)
+
+    def add_circle(self, cx: float, cy: float, r: float) -> None:
+        """A filled disc."""
+        self.add_capsule(cx, cy, cx, cy, r)
+
+    def add_polyline(self, points: Sequence[Point], width: float, closed: bool = False) -> None:
+        """A stroked path with round caps and round joins (width in pixels)."""
+        r = width / 2.0
+        pts = list(points)
+        if not pts:
+            return
+        if len(pts) == 1:
+            self.add_capsule(pts[0][0], pts[0][1], pts[0][0], pts[0][1], r)
+            return
+        pairs = list(zip(pts, pts[1:]))
+        if closed:
+            pairs.append((pts[-1], pts[0]))
+        for (xa, ya), (xb, yb) in pairs:
+            self.add_capsule(xa, ya, xb, yb, r)
+
+    def add_arc(self, cx: float, cy: float, radius: float, a0: float, a1: float, width: float) -> None:
+        """A stroked circle arc (angles in degrees, see arc_points)."""
+        self.add_polyline(arc_points(cx, cy, radius, a0, a1), width)
+
+    def add_polygon(self, points: Sequence[Point], rule: str = "nonzero") -> None:
+        """A filled polygon (implicitly closed). rule 'nonzero' or 'evenodd'."""
+        if rule not in ("nonzero", "evenodd"):
+            raise ValueError("rule must be 'nonzero' or 'evenodd'")
+        pts = list(points)
+        if len(pts) < 3:
+            return
+        ss = self.ss
+        crossings: Dict[int, List[Tuple[float, int]]] = {}
+        for i in range(len(pts)):
+            (xa, ya), (xb, yb) = pts[i], pts[(i + 1) % len(pts)]
+            if abs(ya - yb) < EPS:
+                continue
+            direction = 1 if yb > ya else -1
+            y_lo, y_hi = min(ya, yb), max(ya, yb)
+            first = max(0, math.ceil(y_lo * ss - 0.5 - EPS))
+            last = min(self.height * ss - 1, math.ceil(y_hi * ss - 0.5 - EPS) - 1)
+            for sy in range(first, last + 1):
+                yc = (sy + 0.5) / ss
+                x = xa + (yc - ya) * (xb - xa) / (yb - ya)
+                crossings.setdefault(sy, []).append((x, direction))
+        for sy, cr in crossings.items():
+            cr.sort()
+            winding, start = 0, 0.0
+            for x, d in cr:
+                if rule == "nonzero":
+                    if winding == 0:
+                        start = x
+                    winding += d
+                    if winding == 0:
+                        self._put(sy, start, x)
+                else:
+                    if winding == 0:
+                        start = x
+                        winding = 1
+                    else:
+                        winding = 0
+                        self._put(sy, start, x)
+
+    def add_rounded_polygon(self, points: Sequence[Point], round_by: float) -> None:
+        """A filled polygon whose corners are rounded by growing it with a closed stroke of width 2 * round_by."""
+        self.add_polygon(points)
+        if round_by > 0:
+            self.add_polyline(points, 2 * round_by, closed=True)
+
+    # -- result
+    def to_mask(self) -> Mask:
+        w, ss = self.width, self.ss
+        n_sub = w * ss
+        table = _count_table(ss)
+        zero = bytes(w)
+        rows: List[bytes] = []
+        for py in range(self.height):
+            diff: Optional[List[int]] = None
+            for k in range(ss):
+                spans = self._rows[py * ss + k]
+                if not spans:
+                    continue
+                spans.sort()
+                if diff is None:
+                    diff = [0] * (n_sub + 1)
+                cur_a, cur_b = spans[0]
+                for a, b in spans[1:]:
+                    if a <= cur_b:
+                        cur_b = max(cur_b, b)
+                    else:
+                        diff[cur_a] += 1
+                        diff[cur_b] -= 1
+                        cur_a, cur_b = a, b
+                diff[cur_a] += 1
+                diff[cur_b] -= 1
+            if diff is None:
+                rows.append(zero)
+                continue
+            cover = list(accumulate(diff[:n_sub]))
+            rows.append(bytes([table[sum(cover[x * ss:(x + 1) * ss])] for x in range(w)]))
+        return Mask(w, self.height, rows)
+
+
+def mask_union(a: Mask, b: Mask) -> Mask:
+    """Per-pixel maximum (the union of two shapes whose edges only touch or overlap)."""
+    _check_same(a, b)
+    rows = []
+    for ra, rb in zip(a.rows, b.rows):
+        rows.append(ra if ra == rb or not any(rb) else (rb if not any(ra) else bytes(map(max, ra, rb))))
+    return Mask(a.width, a.height, rows)
+
+
+def mask_bounds(a: Mask) -> Optional[Tuple[int, int, int, int]]:
+    """(x0, y0, x1, y1) of the non-empty area (x1, y1 exclusive), or None for an empty mask."""
+    ys = [y for y, r in enumerate(a.rows) if any(r)]
+    if not ys:
+        return None
+    x0 = min(a.width - len(a.rows[y].lstrip(b"\0")) for y in ys)
+    x1 = max(len(a.rows[y].rstrip(b"\0")) for y in ys)
+    return x0, ys[0], x1, ys[-1] + 1

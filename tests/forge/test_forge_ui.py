@@ -26,6 +26,7 @@ import verify_kit  # noqa: E402
 
 SHIPPED = ("flat-modern", "neon", "cartoon-outline", "glass")
 THEMES = {name: ft.load_theme(name) for name in SHIPPED}
+KIT_N = sum(len(c.states) for c in forge_ui.COMPONENTS.values())   # assets of one `--kit` (v0.3: 58; v0.2: 24)
 
 
 def forge(theme="neon", component="button", state="normal", **kw):
@@ -374,7 +375,7 @@ class KitCli(unittest.TestCase):
         code, stdout, err = run_forge("--theme", "neon", "--kit", "--out", out)
         self.assertEqual(code, 0, err)
         files = fx.list_files(out)
-        self.assertEqual(len(files), 25)
+        self.assertEqual(len(files), KIT_N + 1)
         self.assertIn("kit_manifest.json", files)
         for name in ("neon-button.png", "neon-button--hover.png", "neon-button--pressed.png", "neon-button--disabled.png",
                      "neon-toggle-track--on.png", "neon-input-field--pressed.png", "neon-panel.png"):
@@ -462,7 +463,7 @@ class KitCli(unittest.TestCase):
             hashes.append({f: hashlib.sha256(open(os.path.join(out, f), "rb").read()).hexdigest()
                            for f in fx.list_files(out)})
         self.assertEqual(hashes[0], hashes[1])
-        self.assertEqual(len(hashes[0]), 25)
+        self.assertEqual(len(hashes[0]), KIT_N + 1)
 
     def test_refuses_to_overwrite_and_force_backs_up(self):
         out = os.path.join(self.tmp, "kit")
@@ -529,7 +530,7 @@ class KitCli(unittest.TestCase):
     def test_help_and_list(self):
         code, stdout, err = run_forge("--help")
         self.assertEqual(code, 0)
-        self.assertIn("NOT in v0.1: no text and no icon rendering", stdout)
+        self.assertIn("NOT in forge mode: no text and no fonts", stdout)
         self.assertIn("--scale", stdout)
         code, stdout, _e = run_forge("--list")
         self.assertEqual(code, 0)
@@ -548,7 +549,7 @@ class KitCli(unittest.TestCase):
     def test_new_scripts_use_only_the_standard_library(self):
         stdlib = set(sys.stdlib_module_names)
         local = {"png_io", "slice_ui", "compare", "store_sizes", "forge_raster", "forge_theme", "forge_ui",
-                 "verify_kit", "contact_sheet"}
+                 "verify_kit", "contact_sheet", "forge_icons"}
         for name in ("forge_raster.py", "forge_theme.py", "forge_ui.py", "verify_kit.py", "contact_sheet.py"):
             with open(os.path.join(fx.SCRIPTS, name), "rb") as handle:
                 tree = ast.parse(handle.read().decode("utf-8"))
@@ -579,12 +580,14 @@ class Integration(unittest.TestCase):
         for theme in SHIPPED:
             with self.subTest(theme=theme):
                 result = verify_kit.verify_kit(self.kit(theme))
-                self.assertEqual(result["checked"], 24)
+                self.assertEqual(result["checked"], KIT_N)
                 failed = [(r["name"], r["failures"]) for r in result["assets"] if not r["ok"]]
                 self.assertEqual(failed, [])
                 for r in result["assets"]:
+                    if "icon_coverage_percent" in r:     # v0.3 glyph icons are fixed-size, never sliced
+                        continue
                     self.assertEqual(r["native_max_diff"], 0)
-                self.assertEqual(result["store_sizes_totals"]["files"], 24)
+                self.assertEqual(result["store_sizes_totals"]["files"], KIT_N)
 
     def test_scale_two_kit_passes_too(self):
         result = verify_kit.verify_kit(self.kit("cartoon-outline", 2))
@@ -595,7 +598,7 @@ class Integration(unittest.TestCase):
         report = os.path.join(os.path.dirname(out), "report.json")
         code, stdout, err = fx.run_cli(verify_kit.main, [out, "--strict", "--report", report])
         self.assertEqual(code, 0, stdout + err)
-        self.assertIn("24/24 assets passed", stdout)
+        self.assertIn(f"{KIT_N}/{KIT_N} assets passed", stdout)
         with open(report, "rb") as handle:
             self.assertEqual(json.loads(handle.read().decode("utf-8"))["failed"], 0)
 

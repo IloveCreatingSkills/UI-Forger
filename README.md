@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🎨 UI Forger
+<img src="assets/logo.png" alt="UI Forger logo: an anvil with a glowing UI plate" width="128">
+
+# UI Forger
 
 **A Claude Code and Codex skill that makes game-ready UI pieces with 9-slice, for any engine: from an image mockup, or drawn with code when you have no image tool.** ✂️
 
@@ -9,7 +11,7 @@
 ![Python](https://img.shields.io/badge/Python%203-forge%20mode%3A%20stdlib%20only-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**219 automated tests (Python unittest, zero dependencies for forge mode). Not yet verified inside Roblox Studio, see [Limits](#-limits-and-honesty).**
+**317 automated tests (295 for forge mode, 22 static checks for Route C; Python unittest, standard library only). Route C was checked by Studio screenshots, not unit tests; see [Limits](#-limits-and-honesty).**
 Run them: `python -m unittest discover -s tests/forge`
 
 <p align="center">
@@ -24,6 +26,20 @@ Run them: `python -m unittest discover -s tests/forge`
 
 [Two routes](#-two-routes) · [What is this](#-what-is-this) · [Why](#-why-ai-made-ui-looks-flat) · [How it works](#%EF%B8%8F-how-it-works) · [What you get](#%EF%B8%8F-what-you-get) · [Quick start](#-quick-start) · [Examples](#%EF%B8%8F-examples) · [Limits](#-limits-and-honesty) · [FAQ](#-faq) · [Contributing](#-contributing) · [License](#-license)
 
+## 🧩 Route C: Luau code, no images (default for Roblox)
+
+For Roblox, start here. `skills/ui-forger/luau/UIForgerKit.luau` is one `--!strict` ModuleScript that builds finished UI from Frames, rounded corners, strokes and gradients. No image is made, uploaded or needed, so one prompt can give a working screen.
+
+- 4 themes (`neon`, `cartoon-outline`, `glass`, `flat-modern`, same palettes as Route B), 5 ready screens (`shop`, `inventory`, `settings`, `hud`, `confirm`) with default content, 28 shape-built icons.
+- Parts with hover/press tweens: window, buttons (primary, secondary, danger), icon button, item slot grid, tabs, progress bar, toggle, slider, stat row, divider, badge, confirm dialog.
+- Scale sizing, size constraints, 44 px touch targets, a wide and a narrow layout, safe-area insets, `destroy()` cleanup.
+
+```lua
+local Kit = require(game.ReplicatedStorage.UIForgerKit)
+Kit.mount(playerGui, { theme = "neon", screen = "shop", data = { coins = 900 } })
+```
+
+Pictures made in a Studio playtest (core GUI shown or cropped): [cartoon inventory](docs/img/luau_cartoon_inventory.jpg), [neon shop](docs/img/luau_neon_shop.jpg), [glass inventory](docs/img/luau_glass_inventory.jpg), [neon inventory on a simulated phone](docs/img/luau_neon_inventory_phone.jpg). Full API, data shapes and the screenshot procedure: [references/luau.md](skills/ui-forger/references/luau.md). Routes A and B below are for painted image art and other engines.
 ## 🛣️ Two routes
 
 | | Route A: image from a generator | Route B: forge with code (no image tool) |
@@ -32,12 +48,12 @@ Run them: `python -m unittest discover -s tests/forge`
 | Art comes from | An AI image you approve | A theme file: `flat-modern`, `neon`, `cartoon-outline`, `glass`, or your own |
 | Look | Whatever the image model paints | Clean code-drawn shapes: rounded rectangles, rings, gradients, shadows, glow. Not AI art |
 | Same output every run | No | Yes (same theme and options give the same files) |
-| Text and icons | Not in the art (added in the engine) | Not drawn at all in this version |
+| Text and icons | Not in the art (added in the engine) | No text, no fonts. 22 simple geometric glyph icons (not illustrations) as separate images |
 | Both end in | `ui_kit.json` with 9-slice margins and engine values, then the same wiring step | the same `ui_kit.json` |
 
 ## 🤔 What is this
 
-A skill (version 0.2.0, see [docs/CHANGELOG.md](docs/CHANGELOG.md)) that makes your agent build game UI from pieces that stretch cleanly instead of plain rectangles. Route A starts from an image mockup: a script cuts the art into transparent PNG pieces and finds the 9-slice margins. Route B (forge mode) needs no image at all: a script draws a whole kit of 8 components in up to 5 states from a theme file. Either way you end with `ui_kit.json`, which holds ready values for Roblox, Unity, Godot, Unreal, CSS and other engines. Free tools only.
+A skill (version 0.3.0, see [docs/CHANGELOG.md](docs/CHANGELOG.md)) that makes your agent build game UI from pieces that stretch cleanly instead of plain rectangles. Route A starts from an image mockup: a script cuts the art into transparent PNG pieces and finds the 9-slice margins. Route B (forge mode) needs no image at all: a script draws a whole kit from a theme file: 12 components in up to 6 states (button, panel, bars, toggles, slots, input field, plus the 0.3 title plate, icon button, item slot and coin socket) and 22 glyph icons. Either way you end with `ui_kit.json`, which holds ready values for Roblox, Unity, Godot, Unreal, CSS and other engines. Free tools only.
 
 It makes the **look**, not the logic: buttons and menus still need scripting.
 
@@ -71,7 +87,7 @@ flowchart TD
 4. **Check the stretch:** `preview_slices.py` shows every piece at several sizes, so a wrong corner shows up before you open an engine.
 
 **Route B (forge):**
-1. **Pick a theme** and run `forge_ui.py --kit`: 24 PNGs (8 components, their states) and `kit_manifest.json`.
+1. **Pick a theme** and run `forge_ui.py --kit`: 58 PNGs (12 components in their states, 22 icons) and `kit_manifest.json`. `--no-icons` and `--classic` make smaller kits.
 2. **Look at the contact sheet** from `contact_sheet.py` and approve it, or pick another theme.
 3. **Verify:** `verify_kit.py` slices and stretches every piece and checks corners, uniformity and edge fringes.
 4. **Convert:** `forge_to_ui_kit.py` writes `ui_kit.json` in the same shape Route A writes.
@@ -89,12 +105,12 @@ flowchart TD
 | `.agents/skills/ui-forger/` | The same skill for Codex |
 | `AGENTS.md` | Short project guidance for Codex |
 | `skills/ui-forger/scripts/` | Route A (Pillow): `slice_ui.py`, `preview_slices.py`, `compare.py`, `store_sizes.py` |
-| `skills/ui-forger/scripts/forge/` | Route B (standard library only): `forge_ui.py` (draws the kit), `forge_to_ui_kit.py` (bridge to `ui_kit.json`), `verify_kit.py`, `contact_sheet.py`, and their helpers (`forge_raster.py`, `forge_theme.py`, `png_io.py`, `slice_ui.py`, `compare.py`, `store_sizes.py`) |
+| `skills/ui-forger/scripts/forge/` | Route B (standard library only): `forge_ui.py` (draws the kit), `forge_icons.py` (the 22 glyph icons), `forge_to_ui_kit.py` (bridge to `ui_kit.json`), `verify_kit.py`, `contact_sheet.py`, and their helpers (`forge_raster.py`, `forge_theme.py`, `png_io.py`, `slice_ui.py`, `compare.py`, `store_sizes.py`) |
 | `skills/ui-forger/scripts/forge/themes/` | The four themes and `_template.json` for your own |
 | `skills/ui-forger/references/` | `engines.md` (wiring per engine), `prompts.md` (image prompts), `worked_example.md`, `forge.md` (forge mode), `forge_themes.md` (theme format), `ROBLOX_FACTS.md` (what is verified and what is not) |
 | `examples/simple-panel/` | Route A: a complete run with every input and output file |
 | `examples/forge-neon/` | Route B: a forged neon kit with its manifest, `ui_kit.json` and contact sheet |
-| `tests/forge/` | 219 unittest tests for forge mode (standard library only) |
+| `tests/forge/` | 295 unittest tests for forge mode (standard library only) |
 | `tests/smoke_test.py` | Checks the Pillow scripts on generated test sheets (needs Pillow) |
 | `scripts/sync_skills.py` | Keeps the Claude Code and Codex copies identical |
 | `.claude-plugin/` | Plugin and marketplace files for Claude Code |
@@ -208,38 +224,51 @@ The panel's margins came out as `[30, 30, 29, 29]`, which `ui_kit.json` also giv
 
 ### Route B: forged with code
 
-[examples/forge-neon](examples/forge-neon/) holds a neon kit made with `forge_ui.py --theme neon --kit` (24 PNGs at 1x, about 115 KB for the whole folder), its `kit_manifest.json`, the `ui_kit.json` written by `forge_to_ui_kit.py`, and a contact sheet. `verify_kit.py --strict` on it reported 24 of 24 assets passing (rebuilding each piece from its 9-slice gave zero difference).
+[examples/forge-neon](examples/forge-neon/) holds a neon kit made with `forge_ui.py --theme neon --kit` (58 PNGs at 1x, about 300 KB for the whole folder), its `kit_manifest.json`, the `ui_kit.json` written by `forge_to_ui_kit.py` (58 pieces, 32 with 9-slice margins, the 22 icons and 4 other fixed pieces without), and a contact sheet. `verify_kit.py --strict` on it reported 58 of 58 assets passing (rebuilding each stretchable piece from its 9-slice gave zero difference; each icon passed the size, alpha and coverage check).
 
 <p align="center">
-  <img src="docs/img/kit_neon.png" alt="Contact sheet of the forged neon kit at 2x on a dark checkerboard: buttons in four states with cyan neon outlines, a panel, bar tracks and fills, toggle switches and knobs, slots and input fields, then a few of them stretched to other sizes. No text and no icons." width="480">
+  <img src="docs/img/kit_neon.png" alt="Contact sheet of the forged neon kit at 2x on a dark checkerboard: dark blue buttons in four states with cyan neon outlines, a panel, bar tracks and fills, toggle switches and knobs, slots and input fields, a title plate, icon buttons, item slots with corner ticks, a round coin socket, 22 glyph icons, then a few pieces stretched to other sizes. No text." width="480">
 </p>
 
-<sub>The neon theme at 2x (the committed example is the 1x kit). There is no text and no icon: those are added in the engine.</sub>
+<sub>The neon theme at 2x (the committed example is the 1x kit). There is no text: it is added in the engine. Neon colours changed in 0.3 (dark blue instead of grey-purple navy).</sub>
+
+The 22 icons are simple geometric glyphs drawn from strokes and polygons, not illustrations. This is the neon set at 64 px with a 32 px copy under each one:
+
+<p align="center">
+  <img src="docs/img/icons_neon.png" alt="The 22 neon glyph icons (close, plus, minus, check, four arrows, star, heart, shield, coin, gear, lock, bolt, home, cart, gift, sword, crosshair, info, play) at 64 px, each with a 32 px copy below" width="480">
+</p>
+
+Compose a screen from the pieces: an item slot is `slot-item` with an icon image on top, a header is `title-plate` plus a text label, a close button is `icon-button` plus `icon-close`, a currency bar is `bar-track` + `bar-fill` + `badge-socket` holding `icon-coin`. How to place an icon in Roblox (an `ImageLabel` over the `ImageButton`, fixed size, no `SliceCenter`) is in [forge.md](skills/ui-forger/references/forge.md).
 
 The four themes: `neon` looks best; `cartoon-outline` is strong but its brown wells are heavy; `flat-modern` is clean but its panel edge is weak on dark backgrounds; `glass` has no real blur and its disabled state and recessed wells are hard to tell apart. More in [forge.md](skills/ui-forger/references/forge.md).
 
 ## 🔍 Limits and honesty
 
 > [!NOTE]
-> This is an early version (v0.2.0). Here is exactly what was and was not tested.
+> This is an early version (v0.3.0). Here is exactly what was and was not tested.
 
 **Tested:**
-- **Forge mode (Route B): 219 automated tests** (Python `unittest`, standard library only), run with Python 3.13 on Windows: 219 run, 0 failures, 0 errors, about 30 to 40 s. Command: `python -m unittest discover -s tests/forge`. They cover the PNG reader and writer, the slicer, the compare tool, the four themes, every component in every state, the bridge to `ui_kit.json`, and the command-line tools started as real processes.
-- All four shipped themes, every component and state at 1x, pass slice + stretch + compare checks in that suite. The committed `examples/forge-neon` kit also passes `verify_kit.py --strict` (24 of 24).
+- **Route C: 22 static tests** (python -I -B -m unittest discover -s tests/luau, 22 run, 0 failures, under 1 s on Windows). **Forge mode (Route B): 295 automated tests** (Python `unittest`, standard library only), run with Python 3.13 on Windows: 295 run, 0 failures, 0 errors, about 110 s (the first 219 are the 0.2 tests, 76 are new for 0.3). Command: `python -m unittest discover -s tests/forge`. They cover the PNG reader and writer, the slicer, the compare tool, the four themes, every component in every state, the 22 icons (all four themes, scale 1 and 2, a shrunk-to-32-px coverage check), the four new components, the neon palette, the bridge to `ui_kit.json`, the icon check in `verify_kit.py`, and the command-line tools started as real processes. One test pins the pixels of the 8 original components in the flat-modern, cartoon-outline and glass themes to their 0.2.0 values (neon is excluded because its colours changed).
+- All four shipped themes, every component and state at 1x (58 assets), pass slice + stretch + compare checks in that suite, and the icons pass their sanity check. The committed `examples/forge-neon` kit also passes `verify_kit.py --strict` (58 of 58).
 - Forge output is deterministic: two runs of the same kit hash identically (tested for the glass theme at 2x).
 
 **Not tested yet:**
 - **The Pillow route (Route A) in this version.** Its smoke test (`tests/smoke_test.py`) was NOT run on the machine used to merge the two routes, because that machine has no Pillow. Route A was last reported working in v0.1 (on Linux with Pillow); that was not repeated for v0.2.
 - **Engines.** No engine (Roblox, Unity, Godot, Unreal, the web) was opened with these pieces. The wiring steps in `references/engines.md` are written from each engine's documentation.
 - **Roblox Studio.** The `SliceCenter` units, the edge handling, and `SliceScale = 1 / pixel_ratio` for 2x and 3x assets are not verified in Studio. See `skills/ui-forger/references/ROBLOX_FACTS.md`.
-- **2x and 3x forged kits.** The slice + compare check at 2x is proven only for the cartoon theme. The other themes passed 2x in manual runs before a last code edit and were not re-run; 3x was not confirmed for cartoon and glass.
+- **2x and 3x forged kits.** The suite proves a 2x kit for the cartoon theme (old components) and for neon (the full 0.3 kit). A one-off script run, not part of the suite, verified the full 58-asset 2x kit of all four themes with 0 failures. 3x was not run for a full kit.
+- **Icons in an engine and by people.** The icons were checked by eye on rendered sheets at 64 px and 32 px and by coverage tests; nobody has tried them in a real game. The sword and the check inside the shield are the smallest details and the least clear at 32 px. An `ImageLabel` icon over an `ImageButton` was not tried in Roblox Studio, so whether the click still reaches the button is unconfirmed.
 - **Codex.** The `.agents/skills` copy and `AGENTS.md` have not been run in Codex.
 - **Linux and macOS for forge mode.** It was run on Windows only. The code uses only the standard library, but that is not a test.
 - **Python versions.** Forge mode was run only with Python 3.13 (the scripts parse as Python 3.8 syntax, which is not a run).
 - **Real image-generator art** with Route A. The test sheets are drawn by scripts. Real AI sheets are messier: pieces can touch, shadows can join them, backgrounds are not always flat.
 
+**Known limits of Route C (Luau):**
+- Checked by looking at Studio screenshots (4 themes x 5 screens on a desktop-size view, three screens on a simulated phone) and by reading tween values back in a playtest, not by unit tests. The 22 tests in `tests/luau` only read the files: strict header, no deprecated calls, themes and screens named in the docs exist, versions and mirrors match.
+- Not tested: real devices, gamepad navigation, real mouse or touch events (the tools cannot send them), older Studio versions. Luau type checking (`--!strict` analysis) was not run.
+- It is shapes and gradients, not painted art; icons are simple; glass has no real blur. It makes the look and widget states, not game logic.
 **Known limits of forge mode:**
-- Forged kits contain no text and no icons.
+- Forged kits contain no text and no fonts. Icons are simple geometric glyphs (strokes and flat polygons), not illustrations: no item art, no characters, one theme colour per icon.
 - The glass theme has no real background blur (impossible in a static PNG); its disabled state and wells are hard to tell apart.
 - The built-in PNG reader does not support interlaced or 16-bit PNGs.
 - It draws rounded shapes, rings, gradients, shadows and glows. It is code-drawn, not painted or AI art.

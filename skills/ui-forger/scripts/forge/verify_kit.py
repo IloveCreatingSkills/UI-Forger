@@ -11,6 +11,9 @@ For each asset in kit_dir/kit_manifest.json it
      and the corner, edge/centre uniformity and alpha-halo checks must pass with compare.py's default thresholds,
   3. checks that slice_ui.py raised no warning (a warning means a stretch zone is not uniform); the "centre is
      1 px" notes are expected on axes a component never stretches and are ignored there.
+Glyph icons (manifest kind "icon") are fixed-size pieces and are never sliced: they get a sanity check instead (the
+PNG has the manifest size and is square, has real transparency, is not empty and not a solid block: glyph coverage
+between 3 % and 60 % of the pixels (alpha >= 128), with at least one nearly opaque pixel).
 Halo check: compare.py --halo-mode nearest by default (see --halo-mode): the "mean" mode flags the anti-aliased
 corner pixels of a thin bright border around a dark fill, although their colour is exactly the border colour.
 It prints one line per asset and a summary, plus the PNG size totals (store_sizes.py logic) for the whole kit.
@@ -59,9 +62,46 @@ def _expected(line: str, entry: Dict[str, Any]) -> bool:
     return False
 
 
+ICON_COVERAGE_RANGE = (3.0, 60.0)   # percent of pixels with alpha >= 128
+
+
+def verify_icon(kit_dir: str, entry: Dict[str, Any]) -> Dict[str, Any]:
+    """Sanity check of a fixed-size glyph icon (not 9-sliced): size, square, alpha present, not blank, not a block."""
+    result: Dict[str, Any] = {"name": entry["name"], "ok": False, "failures": []}
+    try:
+        img = png_io.read_png(os.path.join(kit_dir, entry["file"]))
+    except (OSError, png_io.PngError) as exc:
+        result["failures"].append(f"cannot read {entry['file']}: {exc}")
+        return result
+    if (img.width, img.height) != (int(entry["width"]), int(entry["height"])):
+        result["failures"].append(f"icon is {img.width}x{img.height}, the manifest says {entry['width']}x{entry['height']}")
+    if img.width != img.height:
+        result["failures"].append(f"icon is not square ({img.width}x{img.height})")
+    alpha = img.rgba[3::4]
+    total = max(1, len(alpha))
+    visible = total - alpha.count(0)
+    solid = sum(1 for a in alpha if a >= 128)      # the glyph itself; a soft glow or shadow around it is not counted
+    percent = round(100.0 * solid / total, 2)
+    result["icon_coverage_percent"] = percent
+    if visible == 0:
+        result["failures"].append("icon is empty (fully transparent)")
+    else:
+        if alpha.count(0) == 0:
+            result["failures"].append("icon has no transparent pixel (alpha channel missing or a solid block)")
+        if max(alpha) < 200:
+            result["failures"].append("icon has no nearly opaque pixel")
+        lo, hi = ICON_COVERAGE_RANGE
+        if not lo <= percent <= hi:
+            result["failures"].append(f"icon coverage {percent} % is outside {lo:g}-{hi:g} %")
+    result["ok"] = not result["failures"]
+    return result
+
+
 def verify_asset(kit_dir: str, entry: Dict[str, Any], work: str, scales: Sequence[str],
                  halo_mode: str = "nearest") -> Dict[str, Any]:
     """Slice and compare one manifest entry. Returns a result dict with ok/failures."""
+    if entry.get("kind") == "icon":
+        return verify_icon(kit_dir, entry)
     ins = entry["insets"]
     stem_base = entry["name"].split("--")[0]
     out = os.path.join(work, stem_base)
@@ -158,6 +198,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         detail = "" if r["ok"] else "  " + "; ".join(r["failures"])
         extra = "" if "native_max_diff" not in r else \
             f" native diff {r['native_max_diff']}, max step {r['step_max']}, halo {r['halo_percent_max']}%"
+        if "icon_coverage_percent" in r:
+            extra = f" icon coverage {r['icon_coverage_percent']}%"
         print(f"{'ok  ' if r['ok'] else 'FAIL'} {r['name']}{extra}{detail}")
     t = result["store_sizes_totals"]
     print(f"{result['checked'] - result['failed']}/{result['checked']} assets passed"

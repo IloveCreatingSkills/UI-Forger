@@ -21,7 +21,7 @@ THEME_SCHEMA_VERSION = 1
 MAX_THEME_SLUG = 24
 
 REQUIRED_COLOURS = ("surface", "border", "accent")
-OPTIONAL_COLOURS = ("surface_hover", "surface_pressed", "panel", "field", "knob", "text")
+OPTIONAL_COLOURS = ("surface_hover", "surface_pressed", "panel", "field", "knob", "text", "icon")
 ROOT_KEYS = ("schema_version", "name", "description", "colours", "radius", "panel_radius", "pill", "border_width",
              "gradient", "shadow", "outline", "glow", "highlight")
 
@@ -102,6 +102,11 @@ class Theme:
     @property
     def knob(self) -> Color:
         return self.colours.get("knob") or fr.mix(self.surface, (255.0, 255.0, 255.0, self.surface[3]), 0.9)
+
+    @property
+    def icon(self) -> Color:
+        """Colour of the glyph icons (v0.3): `icon`, else the accent colour."""
+        return self.colours.get("icon") or self.accent
 
     @property
     def hover_delta(self) -> Optional[Tuple[float, float, float, float]]:

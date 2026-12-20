@@ -1,20 +1,28 @@
 ---
 name: ui-forger
-description: Use when making game UI or store art from a text idea or a reference image (HUDs, menus, shops, inventories, buttons, panels, bars, icons, thumbnails), for any engine (Roblox, Unity, Godot, Unreal, web or others), or when UI looks flat, boxy or "AI-made". Turns an approved image mockup into transparent PNG pieces with 9-slice margins, or, when no image tool exists, draws a consistent kit with code (forge mode), then wires it into the user's engine. Free tools only.
+description: Use when making game UI (HUDs, menus, shops, inventories, buttons, panels, bars, icons) or store art. Default for Roblox is Route C: a Luau ModuleScript that builds polished, themed, responsive UI from code with no images (4 themes, 5 ready screens, 28 icons). Use Route A or B (an image mockup cut into 9-slice PNG pieces, or a code-drawn PNG kit) when the user wants painted image art or another engine (Unity, Godot, Unreal, web). Free tools only.
 ---
 
 # UI Forger
 
-Version: 0.2.0 (adds forge mode)
+Version: 0.4.0 (Route C: Luau UI from code, the default for Roblox)
 
-Goal: game UI that looks hand-made, built from images, in any engine. The art comes from an image model, the behaviour comes from code.
+Goal: game UI that looks hand-made. For Roblox the default is Route C: the whole UI is built from code, no images. The image routes (A, B) stay for painted art and other engines.
 
 Why: UI built only from rectangles, strokes and gradients looks plain. Good-looking UI is drawn as images first, kept in one style, then cut into pieces that stretch cleanly (9-slice). This skill does that whole route with free tools. Route A: any image generator, Python + Pillow, and the engine the user already has. Route B (forge mode): no image tool, the kit is drawn by code from a theme, Python standard library only.
 
 What it does NOT do: it makes the look, not the logic. Buttons, shops, inventories and saving still need scripts. Say this to the user at the end, every time.
 
+## C. Route C: Luau code, no images (the default for Roblox)
+Use this unless the user explicitly asks for image art or a non-Roblox engine. It is also the best fit when there is no image tool, the user wants code, or wants it in one shot.
+1. Pick a theme (`neon`, `cartoon-outline`, `glass`, `flat-modern`) and a screen (`shop`, `inventory`, `settings`, `hud`, `confirm`). Ask only if it is unclear.
+2. Copy `luau/UIForgerKit.luau` into the game as a ModuleScript named `UIForgerKit` (install by hand or through the Studio MCP: `references/luau.md`).
+3. From a LocalScript: `Kit.mount(playerGui, { theme = "neon", screen = "shop", data = {...} })`. Change only `data` and the callbacks to fit the user's content; do not rewrite the kit. `Kit.demo("shop", "glass")` shows default content.
+4. Verify by screenshot if Studio is connected (playtest, hide core GUI, `screen_capture` the Client, phone size with the device simulator; exact steps in `references/luau.md`). If Studio is not connected, say plainly that you did not see it on screen.
+5. Never upload, publish or save the place for the user. Remove any test scripts you added. Tell the user the look and the basic widgets are done; buying, equipping and saving are theirs to script. Known limits: `references/luau.md`.
+
 ## 0. Ask once, then remember
-- **Engine:** Roblox, Unity, Godot, Unreal, web/HTML, or other (name it).
+- **Engine:** Roblox, Unity, Godot, Unreal, web/HTML, or other (name it). Roblox (or no answer) and no request for image art: use Route C (step C) and skip steps 1 to 5.
 - **Image tool:** local Stable Diffusion (Forge, A1111, ComfyUI), ChatGPT, Gemini, or any other. Never assume one is connected; if no tool can be called, write the prompt and let the user generate the image. If the user has no image tool at all, offer forge mode (step 1b).
 - **Screens needed** and the **target device** (phone first, PC, console).
 - A **style reference** if they have one (a screenshot they like, earlier approved art).
@@ -29,12 +37,13 @@ Formula: `screen type + layout + palette (2-3 colours) + style + must keep + mus
 - Show the images and **get the user's OK before cutting**. Keep the approved mockup as `mockup.png`; it is the target for step 5.
 
 ## 1b. No image tool? Forge the kit with code (Route B)
-Pick this when the user has no image generator (or you cannot call one), wants a consistent flat, neon, cartoon or glass kit fast, or wants the same output every run. It is code-drawn, not AI art, and it draws NO text and NO icons in v0.2. Details, theme verdicts and limits: `references/forge.md`.
+Pick this when the user has no image generator (or you cannot call one), wants a consistent flat, neon, cartoon or glass kit fast, or wants the same output every run. It is code-drawn, not AI art: no text and no fonts. The 22 icons (close plus minus check arrows star heart shield coin gear lock bolt home cart gift sword crosshair info play) are simple geometric glyphs, not illustrations. Details, theme verdicts and limits: `references/forge.md`.
 1. Ask which theme: `neon` (best looking), `cartoon-outline`, `flat-modern`, `glass` (no real blur), or a custom one (`references/forge.md`).
-2. `python scripts/forge/forge_ui.py --theme neon --kit --out kit` (add `--scale 2` for a 2x kit). Plain `python`, not `-I`: the scripts import their sibling files.
+2. `python scripts/forge/forge_ui.py --theme neon --kit --out kit` (58 PNGs: 12 box pieces plus 22 icons; add `--scale 2` for 2x, `--no-icons` or `--classic` for a smaller kit). Plain `python`, not `-I`: the scripts import their sibling files.
 3. `python scripts/forge/contact_sheet.py kit --out kit/contact_sheet.png`. **Show the contact sheet and get the user's OK (or another theme) before continuing.**
 4. `python scripts/forge/verify_kit.py kit --strict` (slices and stretches every piece; a few seconds at 1x).
 5. `python scripts/forge/forge_to_ui_kit.py kit` writes `kit/ui_kit.json`, the same shape step 2 produces. Then go to step 3 (wiring) with that file; skip step 2.
+6. Compose with the new pieces: item slot = `slot-item` + an icon on top; header = `title-plate` (stretch wide) + a TextLabel; close button = `icon-button` + `icon-close`; currency bar = `bar-track`/`bar-fill` + `badge-socket` with `icon-coin`. Icons are fixed-size images (no SliceCenter): an ImageLabel, `ScaleType = Fit`, parented to the slot or button (`references/forge.md`).
 ## 2. Cut into pieces (Route A, Python, Pillow)
 Scripts are in `scripts/` next to this file; run them by their full path (the folder this SKILL.md is in, then `scripts/`). Only Pillow is needed (`python -m pip install pillow`, ask before installing). A full run with real outputs is in `references/worked_example.md`.
 1. `python scripts/slice_ui.py detect sheet.png --out ui_out` → numbered `_preview.png` and `_detected.json`.
@@ -79,8 +88,10 @@ Sizes: relative/anchored layout, aspect-ratio locks, safe areas. Test on the sma
 - Never overwrite approved art: save new versions with a new name.
 - Never install image models, plugins or packages without asking.
 - No paid services needed. If the user wants one, it's their choice.
+- Route C: never say a screen looks right without a screenshot of it; say plainly when Studio was not connected.
 
 ## Done checklist
+- [ ] Route C: screenshot checked (or told the user it was not seen), test scripts removed
 - [ ] Mockup and asset sheet approved by the user, one style, no text in the art (forge mode: contact sheet approved, `verify_kit.py` passed)
 - [ ] Pieces named, transparent, 9-slice margins checked by eye, none over 1024 px
 - [ ] Wired into the engine, nothing stretches blurry, works on the smallest screen

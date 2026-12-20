@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "tool_version": "0.1.0",
+  "tool_version": "0.3.0",
   "theme": {
     "name": "neon",
     "slug": "neon",
-    "description": "Dark night-city UI: cyan neon borders, outer glow and a subtle inner glow.",
+    "description": "Dark blue night-city UI: cyan neon borders, outer glow and a subtle inner glow.",
     "source": "neon.json",
     "colours": {
       "accent": "#22e6ff",
       "border": "#22e6ff",
-      "field": "#06071a",
+      "field": "#06173a",
       "knob": "#e6fbff",
-      "panel": "#0c0e25",
-      "surface": "#171a3d",
-      "surface_hover": "#232862",
-      "surface_pressed": "#0d0f27",
+      "panel": "#0b2150",
+      "surface": "#17418a",
+      "surface_hover": "#2358b5",
+      "surface_pressed": "#0e2a5c",
       "text": "#e6fbff"
     }
   },
@@ -26,7 +26,7 @@
   },
   "notes": [
     "Sizes and insets are in image pixels (logical size x pixel_ratio). SliceScale = 1 / pixel_ratio (SliceCenter unit and SliceScale behaviour are still to be confirmed in Studio, see references/ROBLOX_FACTS.md).",
-    "No text or icons are rendered. Run each slice_command from the folder that holds the PNG; slice_ui.py must be on the path (for example scripts/forge/slice_ui.py)."
+    "No text is rendered. Icons (kind 'icon') are simple geometric glyphs in fixed-size PNGs with no insets: draw them as a separate ImageLabel on top of a slot or button, never 9-sliced. Run each slice_command from the folder that holds the PNG; slice_ui.py must be on the path (for example scripts/forge/slice_ui.py)."
   ],
   "components": {
     "button": {
@@ -124,6 +124,318 @@
         "height": 18
       },
       "note": "text box background; 'pressed' is the focused look"
+    },
+    "title-plate": {
+      "stretch": "horizontal",
+      "logical_size": {
+        "width": 192,
+        "height": 44
+      },
+      "min_logical_size": {
+        "width": 40,
+        "height": 40
+      },
+      "note": "header banner: framed plate with an inner line and end rivets; put a TextLabel on top"
+    },
+    "icon-button": {
+      "stretch": "both",
+      "logical_size": {
+        "width": 44,
+        "height": 44
+      },
+      "min_logical_size": {
+        "width": 32,
+        "height": 32
+      },
+      "note": "square button for close / settings; NO glyph baked in, put an icon image on top"
+    },
+    "slot-item": {
+      "stretch": "both",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 28,
+        "height": 28
+      },
+      "note": "richer item slot: vignette, inner bevel, corner ticks (empty, put an item icon on top)"
+    },
+    "badge-socket": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 44,
+        "height": 44
+      },
+      "min_logical_size": {
+        "width": 50,
+        "height": 50
+      },
+      "note": "round ring / well, fixed size; holds a coin icon at the end of a bar (not meant to be stretched)"
+    },
+    "icon-close": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'close', fixed size, draw it on top of a slot or button"
+    },
+    "icon-plus": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'plus', fixed size, draw it on top of a slot or button"
+    },
+    "icon-minus": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'minus', fixed size, draw it on top of a slot or button"
+    },
+    "icon-check": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'check', fixed size, draw it on top of a slot or button"
+    },
+    "icon-arrow-left": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'arrow-left', fixed size, draw it on top of a slot or button"
+    },
+    "icon-arrow-right": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'arrow-right', fixed size, draw it on top of a slot or button"
+    },
+    "icon-arrow-up": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'arrow-up', fixed size, draw it on top of a slot or button"
+    },
+    "icon-arrow-down": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'arrow-down', fixed size, draw it on top of a slot or button"
+    },
+    "icon-star": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'star', fixed size, draw it on top of a slot or button"
+    },
+    "icon-heart": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'heart', fixed size, draw it on top of a slot or button"
+    },
+    "icon-shield": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'shield', fixed size, draw it on top of a slot or button"
+    },
+    "icon-coin": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'coin', fixed size, draw it on top of a slot or button"
+    },
+    "icon-gear": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'gear', fixed size, draw it on top of a slot or button"
+    },
+    "icon-lock": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'lock', fixed size, draw it on top of a slot or button"
+    },
+    "icon-bolt": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'bolt', fixed size, draw it on top of a slot or button"
+    },
+    "icon-home": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'home', fixed size, draw it on top of a slot or button"
+    },
+    "icon-cart": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'cart', fixed size, draw it on top of a slot or button"
+    },
+    "icon-gift": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'gift', fixed size, draw it on top of a slot or button"
+    },
+    "icon-sword": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'sword', fixed size, draw it on top of a slot or button"
+    },
+    "icon-crosshair": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'crosshair', fixed size, draw it on top of a slot or button"
+    },
+    "icon-info": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'info', fixed size, draw it on top of a slot or button"
+    },
+    "icon-play": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "note": "glyph icon 'play', fixed size, draw it on top of a slot or button"
     }
   },
   "assets": [
@@ -893,6 +1205,742 @@
         },
         "SliceScale": 1,
         "luau": "-- ui-forger: neon-input-field--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 152, 32)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-title-plate",
+      "file": "neon-title-plate.png",
+      "component": "title-plate",
+      "state": "normal",
+      "width": 192,
+      "height": 44,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 19,
+        "right": 19,
+        "top": 21,
+        "bottom": 22
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-title-plate.png --out sliced/neon-title-plate --name neon-title-plate --left 19 --right 19 --top 21 --bottom 22",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 19,
+            "y": 21
+          },
+          "max": {
+            "x": 173,
+            "y": 22
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-title-plate\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(19, 21, 173, 22)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-icon-button",
+      "file": "neon-icon-button.png",
+      "component": "icon-button",
+      "state": "normal",
+      "width": 44,
+      "height": 44,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-icon-button.png --out sliced/neon-icon-button --name neon-icon-button --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 29,
+            "y": 29
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-icon-button\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 29, 29)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-icon-button--hover",
+      "file": "neon-icon-button--hover.png",
+      "component": "icon-button",
+      "state": "hover",
+      "width": 44,
+      "height": 44,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-icon-button--hover.png --out sliced/neon-icon-button --name neon-icon-button --state hover --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 29,
+            "y": 29
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-icon-button--hover\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 29, 29)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-icon-button--pressed",
+      "file": "neon-icon-button--pressed.png",
+      "component": "icon-button",
+      "state": "pressed",
+      "width": 44,
+      "height": 44,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-icon-button--pressed.png --out sliced/neon-icon-button --name neon-icon-button --state pressed --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 29,
+            "y": 29
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-icon-button--pressed\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 29, 29)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-icon-button--disabled",
+      "file": "neon-icon-button--disabled.png",
+      "component": "icon-button",
+      "state": "disabled",
+      "width": 44,
+      "height": 44,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-icon-button--disabled.png --out sliced/neon-icon-button --name neon-icon-button --state disabled --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 29,
+            "y": 29
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-icon-button--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 29, 29)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot-item",
+      "file": "neon-slot-item.png",
+      "component": "slot-item",
+      "state": "normal",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 13,
+        "right": 13,
+        "top": 13,
+        "bottom": 13
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot-item.png --out sliced/neon-slot-item --name neon-slot-item --left 13 --right 13 --top 13 --bottom 13",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 13,
+            "y": 13
+          },
+          "max": {
+            "x": 51,
+            "y": 51
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot-item\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(13, 13, 51, 51)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot-item--hover",
+      "file": "neon-slot-item--hover.png",
+      "component": "slot-item",
+      "state": "hover",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 13,
+        "right": 13,
+        "top": 13,
+        "bottom": 13
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot-item--hover.png --out sliced/neon-slot-item --name neon-slot-item --state hover --left 13 --right 13 --top 13 --bottom 13",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 13,
+            "y": 13
+          },
+          "max": {
+            "x": 51,
+            "y": 51
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot-item--hover\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(13, 13, 51, 51)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot-item--pressed",
+      "file": "neon-slot-item--pressed.png",
+      "component": "slot-item",
+      "state": "pressed",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 13,
+        "right": 13,
+        "top": 13,
+        "bottom": 13
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot-item--pressed.png --out sliced/neon-slot-item --name neon-slot-item --state pressed --left 13 --right 13 --top 13 --bottom 13",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 13,
+            "y": 13
+          },
+          "max": {
+            "x": 51,
+            "y": 51
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot-item--pressed\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(13, 13, 51, 51)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot-item--selected",
+      "file": "neon-slot-item--selected.png",
+      "component": "slot-item",
+      "state": "selected",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 13,
+        "right": 13,
+        "top": 13,
+        "bottom": 13
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot-item--selected.png --out sliced/neon-slot-item --name neon-slot-item --state selected --left 13 --right 13 --top 13 --bottom 13",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 13,
+            "y": 13
+          },
+          "max": {
+            "x": 51,
+            "y": 51
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot-item--selected\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(13, 13, 51, 51)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot-item--disabled",
+      "file": "neon-slot-item--disabled.png",
+      "component": "slot-item",
+      "state": "disabled",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 13,
+        "right": 13,
+        "top": 13,
+        "bottom": 13
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot-item--disabled.png --out sliced/neon-slot-item --name neon-slot-item --state disabled --left 13 --right 13 --top 13 --bottom 13",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 13,
+            "y": 13
+          },
+          "max": {
+            "x": 51,
+            "y": 51
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot-item--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(13, 13, 51, 51)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-badge-socket",
+      "file": "neon-badge-socket.png",
+      "component": "badge-socket",
+      "state": "normal",
+      "width": 44,
+      "height": 44,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 21,
+        "right": 22,
+        "top": 21,
+        "bottom": 22
+      },
+      "stretch": "none",
+      "slice_command": "python slice_ui.py neon-badge-socket.png --out sliced/neon-badge-socket --name neon-badge-socket --left 21 --right 22 --top 21 --bottom 22",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 21,
+            "y": 21
+          },
+          "max": {
+            "x": 22,
+            "y": 22
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-badge-socket\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(21, 21, 22, 22)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-badge-socket--disabled",
+      "file": "neon-badge-socket--disabled.png",
+      "component": "badge-socket",
+      "state": "disabled",
+      "width": 44,
+      "height": 44,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 21,
+        "right": 22,
+        "top": 21,
+        "bottom": 22
+      },
+      "stretch": "none",
+      "slice_command": "python slice_ui.py neon-badge-socket--disabled.png --out sliced/neon-badge-socket --name neon-badge-socket --state disabled --left 21 --right 22 --top 21 --bottom 22",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 21,
+            "y": 21
+          },
+          "max": {
+            "x": 22,
+            "y": 22
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-badge-socket--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(21, 21, 22, 22)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-icon-close",
+      "file": "neon-icon-close.png",
+      "component": "icon-close",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-close (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-plus",
+      "file": "neon-icon-plus.png",
+      "component": "icon-plus",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-plus (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-minus",
+      "file": "neon-icon-minus.png",
+      "component": "icon-minus",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-minus (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-check",
+      "file": "neon-icon-check.png",
+      "component": "icon-check",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-check (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-arrow-left",
+      "file": "neon-icon-arrow-left.png",
+      "component": "icon-arrow-left",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-arrow-left (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-arrow-right",
+      "file": "neon-icon-arrow-right.png",
+      "component": "icon-arrow-right",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-arrow-right (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-arrow-up",
+      "file": "neon-icon-arrow-up.png",
+      "component": "icon-arrow-up",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-arrow-up (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-arrow-down",
+      "file": "neon-icon-arrow-down.png",
+      "component": "icon-arrow-down",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-arrow-down (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-star",
+      "file": "neon-icon-star.png",
+      "component": "icon-star",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-star (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-heart",
+      "file": "neon-icon-heart.png",
+      "component": "icon-heart",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-heart (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-shield",
+      "file": "neon-icon-shield.png",
+      "component": "icon-shield",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-shield (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-coin",
+      "file": "neon-icon-coin.png",
+      "component": "icon-coin",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-coin (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-gear",
+      "file": "neon-icon-gear.png",
+      "component": "icon-gear",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-gear (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-lock",
+      "file": "neon-icon-lock.png",
+      "component": "icon-lock",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-lock (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-bolt",
+      "file": "neon-icon-bolt.png",
+      "component": "icon-bolt",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-bolt (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-home",
+      "file": "neon-icon-home.png",
+      "component": "icon-home",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-home (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-cart",
+      "file": "neon-icon-cart.png",
+      "component": "icon-cart",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-cart (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-gift",
+      "file": "neon-icon-gift.png",
+      "component": "icon-gift",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-gift (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-sword",
+      "file": "neon-icon-sword.png",
+      "component": "icon-sword",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-sword (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-crosshair",
+      "file": "neon-icon-crosshair.png",
+      "component": "icon-crosshair",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-crosshair (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-info",
+      "file": "neon-icon-info.png",
+      "component": "icon-info",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-info (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
+      }
+    },
+    {
+      "name": "neon-icon-play",
+      "file": "neon-icon-play.png",
+      "component": "icon-play",
+      "state": "normal",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "stretch": "none",
+      "roblox": {
+        "ClassName": "ImageLabel",
+        "ScaleType": "Fit",
+        "luau": "-- ui-forger icon: neon-icon-play (fixed size, never sliced)\nlocal icon = Instance.new(\"ImageLabel\") -- parent it over a slot or button (ImageLabel over ImageButton)\nicon.BackgroundTransparency = 1\nicon.Image = \"rbxassetid://YOUR_UPLOADED_ID\"\nicon.ScaleType = Enum.ScaleType.Fit\nicon.Size = UDim2.fromOffset(64, 64) -- or smaller, for example 32 x 32\nicon.AnchorPoint = Vector2.new(0.5, 0.5)\nicon.Position = UDim2.fromScale(0.5, 0.5)"
       }
     }
   ],
