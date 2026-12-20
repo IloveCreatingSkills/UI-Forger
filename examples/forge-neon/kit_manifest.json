@@ -1,0 +1,900 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.1.0",
+  "theme": {
+    "name": "neon",
+    "slug": "neon",
+    "description": "Dark night-city UI: cyan neon borders, outer glow and a subtle inner glow.",
+    "source": "neon.json",
+    "colours": {
+      "accent": "#22e6ff",
+      "border": "#22e6ff",
+      "field": "#06071a",
+      "knob": "#e6fbff",
+      "panel": "#0c0e25",
+      "surface": "#171a3d",
+      "surface_hover": "#232862",
+      "surface_pressed": "#0d0f27",
+      "text": "#e6fbff"
+    }
+  },
+  "options": {
+    "scale": 1,
+    "supersampling": 4,
+    "prefix": "neon",
+    "sizes": {}
+  },
+  "notes": [
+    "Sizes and insets are in image pixels (logical size x pixel_ratio). SliceScale = 1 / pixel_ratio (SliceCenter unit and SliceScale behaviour are still to be confirmed in Studio, see references/ROBLOX_FACTS.md).",
+    "No text or icons are rendered. Run each slice_command from the folder that holds the PNG; slice_ui.py must be on the path (for example scripts/forge/slice_ui.py)."
+  ],
+  "components": {
+    "button": {
+      "stretch": "both",
+      "logical_size": {
+        "width": 96,
+        "height": 40
+      },
+      "min_logical_size": {
+        "width": 32,
+        "height": 32
+      },
+      "note": "clickable button face"
+    },
+    "panel": {
+      "stretch": "both",
+      "logical_size": {
+        "width": 128,
+        "height": 128
+      },
+      "min_logical_size": {
+        "width": 40,
+        "height": 40
+      },
+      "note": "window / card background"
+    },
+    "bar-track": {
+      "stretch": "horizontal",
+      "logical_size": {
+        "width": 128,
+        "height": 24
+      },
+      "min_logical_size": {
+        "width": 30,
+        "height": 30
+      },
+      "note": "recessed track of a progress or health bar"
+    },
+    "bar-fill": {
+      "stretch": "horizontal",
+      "logical_size": {
+        "width": 128,
+        "height": 24
+      },
+      "min_logical_size": {
+        "width": 30,
+        "height": 30
+      },
+      "note": "fill of a progress bar; place it inside the track with a padding of about the border width"
+    },
+    "toggle-track": {
+      "stretch": "horizontal",
+      "logical_size": {
+        "width": 64,
+        "height": 32
+      },
+      "min_logical_size": {
+        "width": 38,
+        "height": 38
+      },
+      "note": "switch track; state 'on' is the accent-filled version"
+    },
+    "toggle-knob": {
+      "stretch": "none",
+      "logical_size": {
+        "width": 28,
+        "height": 28
+      },
+      "min_logical_size": {
+        "width": 34,
+        "height": 34
+      },
+      "note": "round switch knob (fixed size, not meant to be stretched)"
+    },
+    "slot": {
+      "stretch": "both",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "min_logical_size": {
+        "width": 18,
+        "height": 18
+      },
+      "note": "inventory slot frame (empty, put an icon on top)"
+    },
+    "input-field": {
+      "stretch": "both",
+      "logical_size": {
+        "width": 160,
+        "height": 40
+      },
+      "min_logical_size": {
+        "width": 18,
+        "height": 18
+      },
+      "note": "text box background; 'pressed' is the focused look"
+    }
+  },
+  "assets": [
+    {
+      "name": "neon-button",
+      "file": "neon-button.png",
+      "component": "button",
+      "state": "normal",
+      "width": 96,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-button.png --out sliced/neon-button --name neon-button --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 81,
+            "y": 25
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-button\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 81, 25)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-button--hover",
+      "file": "neon-button--hover.png",
+      "component": "button",
+      "state": "hover",
+      "width": 96,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-button--hover.png --out sliced/neon-button --name neon-button --state hover --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 81,
+            "y": 25
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-button--hover\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 81, 25)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-button--pressed",
+      "file": "neon-button--pressed.png",
+      "component": "button",
+      "state": "pressed",
+      "width": 96,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-button--pressed.png --out sliced/neon-button --name neon-button --state pressed --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 81,
+            "y": 25
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-button--pressed\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 81, 25)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-button--disabled",
+      "file": "neon-button--disabled.png",
+      "component": "button",
+      "state": "disabled",
+      "width": 96,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 15,
+        "right": 15,
+        "top": 15,
+        "bottom": 15
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-button--disabled.png --out sliced/neon-button --name neon-button --state disabled --left 15 --right 15 --top 15 --bottom 15",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 15,
+            "y": 15
+          },
+          "max": {
+            "x": 81,
+            "y": 25
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-button--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(15, 15, 81, 25)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-panel",
+      "file": "neon-panel.png",
+      "component": "panel",
+      "state": "normal",
+      "width": 128,
+      "height": 128,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 19,
+        "right": 19,
+        "top": 19,
+        "bottom": 19
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-panel.png --out sliced/neon-panel --name neon-panel --left 19 --right 19 --top 19 --bottom 19",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 19,
+            "y": 19
+          },
+          "max": {
+            "x": 109,
+            "y": 109
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-panel\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(19, 19, 109, 109)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-bar-track",
+      "file": "neon-bar-track.png",
+      "component": "bar-track",
+      "state": "normal",
+      "width": 128,
+      "height": 24,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 14,
+        "right": 14,
+        "top": 11,
+        "bottom": 12
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-bar-track.png --out sliced/neon-bar-track --name neon-bar-track --left 14 --right 14 --top 11 --bottom 12",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 14,
+            "y": 11
+          },
+          "max": {
+            "x": 114,
+            "y": 12
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-bar-track\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(14, 11, 114, 12)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-bar-track--disabled",
+      "file": "neon-bar-track--disabled.png",
+      "component": "bar-track",
+      "state": "disabled",
+      "width": 128,
+      "height": 24,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 14,
+        "right": 14,
+        "top": 11,
+        "bottom": 12
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-bar-track--disabled.png --out sliced/neon-bar-track --name neon-bar-track --state disabled --left 14 --right 14 --top 11 --bottom 12",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 14,
+            "y": 11
+          },
+          "max": {
+            "x": 114,
+            "y": 12
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-bar-track--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(14, 11, 114, 12)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-bar-fill",
+      "file": "neon-bar-fill.png",
+      "component": "bar-fill",
+      "state": "normal",
+      "width": 128,
+      "height": 24,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 14,
+        "right": 14,
+        "top": 11,
+        "bottom": 12
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-bar-fill.png --out sliced/neon-bar-fill --name neon-bar-fill --left 14 --right 14 --top 11 --bottom 12",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 14,
+            "y": 11
+          },
+          "max": {
+            "x": 114,
+            "y": 12
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-bar-fill\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(14, 11, 114, 12)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-bar-fill--disabled",
+      "file": "neon-bar-fill--disabled.png",
+      "component": "bar-fill",
+      "state": "disabled",
+      "width": 128,
+      "height": 24,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 14,
+        "right": 14,
+        "top": 11,
+        "bottom": 12
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-bar-fill--disabled.png --out sliced/neon-bar-fill --name neon-bar-fill --state disabled --left 14 --right 14 --top 11 --bottom 12",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 14,
+            "y": 11
+          },
+          "max": {
+            "x": 114,
+            "y": 12
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-bar-fill--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(14, 11, 114, 12)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-toggle-track",
+      "file": "neon-toggle-track.png",
+      "component": "toggle-track",
+      "state": "normal",
+      "width": 64,
+      "height": 32,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 18,
+        "right": 18,
+        "top": 15,
+        "bottom": 16
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-toggle-track.png --out sliced/neon-toggle-track --name neon-toggle-track --left 18 --right 18 --top 15 --bottom 16",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 18,
+            "y": 15
+          },
+          "max": {
+            "x": 46,
+            "y": 16
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-toggle-track\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(18, 15, 46, 16)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-toggle-track--hover",
+      "file": "neon-toggle-track--hover.png",
+      "component": "toggle-track",
+      "state": "hover",
+      "width": 64,
+      "height": 32,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 18,
+        "right": 18,
+        "top": 15,
+        "bottom": 16
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-toggle-track--hover.png --out sliced/neon-toggle-track --name neon-toggle-track --state hover --left 18 --right 18 --top 15 --bottom 16",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 18,
+            "y": 15
+          },
+          "max": {
+            "x": 46,
+            "y": 16
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-toggle-track--hover\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(18, 15, 46, 16)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-toggle-track--pressed",
+      "file": "neon-toggle-track--pressed.png",
+      "component": "toggle-track",
+      "state": "pressed",
+      "width": 64,
+      "height": 32,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 18,
+        "right": 18,
+        "top": 15,
+        "bottom": 16
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-toggle-track--pressed.png --out sliced/neon-toggle-track --name neon-toggle-track --state pressed --left 18 --right 18 --top 15 --bottom 16",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 18,
+            "y": 15
+          },
+          "max": {
+            "x": 46,
+            "y": 16
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-toggle-track--pressed\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(18, 15, 46, 16)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-toggle-track--disabled",
+      "file": "neon-toggle-track--disabled.png",
+      "component": "toggle-track",
+      "state": "disabled",
+      "width": 64,
+      "height": 32,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 18,
+        "right": 18,
+        "top": 15,
+        "bottom": 16
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-toggle-track--disabled.png --out sliced/neon-toggle-track --name neon-toggle-track --state disabled --left 18 --right 18 --top 15 --bottom 16",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 18,
+            "y": 15
+          },
+          "max": {
+            "x": 46,
+            "y": 16
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-toggle-track--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(18, 15, 46, 16)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-toggle-track--on",
+      "file": "neon-toggle-track--on.png",
+      "component": "toggle-track",
+      "state": "on",
+      "width": 64,
+      "height": 32,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 18,
+        "right": 18,
+        "top": 15,
+        "bottom": 16
+      },
+      "stretch": "horizontal",
+      "slice_command": "python slice_ui.py neon-toggle-track--on.png --out sliced/neon-toggle-track --name neon-toggle-track --state on --left 18 --right 18 --top 15 --bottom 16",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 18,
+            "y": 15
+          },
+          "max": {
+            "x": 46,
+            "y": 16
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-toggle-track--on\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(18, 15, 46, 16)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-toggle-knob",
+      "file": "neon-toggle-knob.png",
+      "component": "toggle-knob",
+      "state": "normal",
+      "width": 28,
+      "height": 28,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 13,
+        "right": 14,
+        "top": 13,
+        "bottom": 14
+      },
+      "stretch": "none",
+      "slice_command": "python slice_ui.py neon-toggle-knob.png --out sliced/neon-toggle-knob --name neon-toggle-knob --left 13 --right 14 --top 13 --bottom 14",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 13,
+            "y": 13
+          },
+          "max": {
+            "x": 14,
+            "y": 14
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-toggle-knob\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(13, 13, 14, 14)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-toggle-knob--disabled",
+      "file": "neon-toggle-knob--disabled.png",
+      "component": "toggle-knob",
+      "state": "disabled",
+      "width": 28,
+      "height": 28,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 13,
+        "right": 14,
+        "top": 13,
+        "bottom": 14
+      },
+      "stretch": "none",
+      "slice_command": "python slice_ui.py neon-toggle-knob--disabled.png --out sliced/neon-toggle-knob --name neon-toggle-knob --state disabled --left 13 --right 14 --top 13 --bottom 14",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 13,
+            "y": 13
+          },
+          "max": {
+            "x": 14,
+            "y": 14
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-toggle-knob--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(13, 13, 14, 14)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot",
+      "file": "neon-slot.png",
+      "component": "slot",
+      "state": "normal",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot.png --out sliced/neon-slot --name neon-slot --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 56,
+            "y": 56
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 56, 56)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot--hover",
+      "file": "neon-slot--hover.png",
+      "component": "slot",
+      "state": "hover",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot--hover.png --out sliced/neon-slot --name neon-slot --state hover --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 56,
+            "y": 56
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot--hover\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 56, 56)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot--pressed",
+      "file": "neon-slot--pressed.png",
+      "component": "slot",
+      "state": "pressed",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot--pressed.png --out sliced/neon-slot --name neon-slot --state pressed --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 56,
+            "y": 56
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot--pressed\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 56, 56)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-slot--disabled",
+      "file": "neon-slot--disabled.png",
+      "component": "slot",
+      "state": "disabled",
+      "width": 64,
+      "height": 64,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-slot--disabled.png --out sliced/neon-slot --name neon-slot --state disabled --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 56,
+            "y": 56
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-slot--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 56, 56)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-input-field",
+      "file": "neon-input-field.png",
+      "component": "input-field",
+      "state": "normal",
+      "width": 160,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-input-field.png --out sliced/neon-input-field --name neon-input-field --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 152,
+            "y": 32
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-input-field\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 152, 32)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-input-field--hover",
+      "file": "neon-input-field--hover.png",
+      "component": "input-field",
+      "state": "hover",
+      "width": 160,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-input-field--hover.png --out sliced/neon-input-field --name neon-input-field --state hover --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 152,
+            "y": 32
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-input-field--hover\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 152, 32)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-input-field--pressed",
+      "file": "neon-input-field--pressed.png",
+      "component": "input-field",
+      "state": "pressed",
+      "width": 160,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-input-field--pressed.png --out sliced/neon-input-field --name neon-input-field --state pressed --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 152,
+            "y": 32
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-input-field--pressed\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 152, 32)\nimage.SliceScale = 1"
+      }
+    },
+    {
+      "name": "neon-input-field--disabled",
+      "file": "neon-input-field--disabled.png",
+      "component": "input-field",
+      "state": "disabled",
+      "width": 160,
+      "height": 40,
+      "pixel_ratio": 1,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "stretch": "both",
+      "slice_command": "python slice_ui.py neon-input-field--disabled.png --out sliced/neon-input-field --name neon-input-field --state disabled --left 8 --right 8 --top 8 --bottom 8",
+      "roblox": {
+        "ScaleType": "Slice",
+        "SliceCenter": {
+          "min": {
+            "x": 8,
+            "y": 8
+          },
+          "max": {
+            "x": 152,
+            "y": 32
+          }
+        },
+        "SliceScale": 1,
+        "luau": "-- ui-forger: neon-input-field--disabled\nlocal image = script.Parent -- an ImageLabel or ImageButton that shows the uploaded source image\nimage.ScaleType = Enum.ScaleType.Slice\nimage.SliceCenter = Rect.new(8, 8, 152, 32)\nimage.SliceScale = 1"
+      }
+    }
+  ],
+  "warnings": []
+}

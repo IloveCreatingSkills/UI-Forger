@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "glass",
+  "description": "Translucent frosted-glass UI for dark or colourful backgrounds: white tints, hairline borders, soft shadow.",
+  "colours": {
+    "surface": "#ffffff30",
+    "surface_hover": "#ffffff4a",
+    "surface_pressed": "#ffffff1c",
+    "border": "#ffffff80",
+    "accent": "#7dd3fc",
+    "panel": "#ffffff26",
+    "field": "#0b122838",
+    "knob": "#fffffff2",
+    "text": "#ffffff"
+  },
+  "radius": 10,
+  "panel_radius": 16,
+  "pill": true,
+  "border_width": 1,
+  "gradient": { "top": "#ffffff48", "bottom": "#ffffff1e" },
+  "shadow": { "dx": 0, "dy": 2, "blur": 4, "colour": "#000000", "alpha": 0.30 },
+  "outline": null,
+  "glow": null,
+  "highlight": { "alpha": 0.45, "height": 1, "colour": "#ffffff" }
+}

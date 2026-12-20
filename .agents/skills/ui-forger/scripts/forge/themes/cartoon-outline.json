@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "cartoon-outline",
+  "description": "Chunky candy UI: thick dark outline, warm gradients, hard offset shadow and a bold highlight.",
+  "colours": {
+    "surface": "#ffb62e",
+    "surface_hover": "#ffc85a",
+    "surface_pressed": "#f0950f",
+    "border": "#ffe39a",
+    "accent": "#4ade80",
+    "panel": "#fff0cf",
+    "field": "#7a4a2e",
+    "knob": "#ffffff",
+    "text": "#3b2314"
+  },
+  "radius": 12,
+  "panel_radius": 16,
+  "pill": true,
+  "border_width": 2,
+  "gradient": { "top": "#ffd75e", "bottom": "#ff9d1a" },
+  "shadow": { "dx": 0, "dy": 3, "blur": 0, "colour": "#3b2314", "alpha": 0.45 },
+  "outline": { "width": 3, "colour": "#3b2314" },
+  "glow": null,
+  "highlight": { "alpha": 0.55, "height": 2, "colour": "#ffffff" }
+}

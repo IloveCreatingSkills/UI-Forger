@@ -1,0 +1,20 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+
+# Your own work output in the repo root
+# (examples/simple-panel keeps its outputs on purpose)
+/ui_out/
+/store/
+/compare.png
+
+# Editor and temp files
+.vscode/
+.idea/
+*.tmp
+*.log

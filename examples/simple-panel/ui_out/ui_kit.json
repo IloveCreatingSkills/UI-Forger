@@ -1,0 +1,140 @@
+{
+  "source": "example_sheet.png",
+  "scale": 1.0,
+  "pieces": [
+    {
+      "name": "panel_main",
+      "file": "panel_main.png",
+      "size": [
+        63,
+        63
+      ],
+      "nine_slice_LTRB": [
+        30,
+        30,
+        29,
+        29
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(30, 30, 34, 34)",
+        "unity_border_LBRT": [
+          30,
+          29,
+          29,
+          30
+        ],
+        "godot_patch_margin_LTRB": [
+          30,
+          30,
+          29,
+          29
+        ],
+        "unreal_margin_LTRB": [
+          0.4762,
+          0.4762,
+          0.4603,
+          0.4603
+        ],
+        "css_border_image": "border-image: url(FILE) 30 29 29 30 fill / 30px 29px 29px 30px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          30,
+          30,
+          29,
+          29
+        ]
+      }
+    },
+    {
+      "name": "btn_buy",
+      "file": "btn_buy.png",
+      "size": [
+        48,
+        49
+      ],
+      "nine_slice_LTRB": [
+        21,
+        24,
+        23,
+        21
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(21, 24, 25, 28)",
+        "unity_border_LBRT": [
+          21,
+          21,
+          23,
+          24
+        ],
+        "godot_patch_margin_LTRB": [
+          21,
+          24,
+          23,
+          21
+        ],
+        "unreal_margin_LTRB": [
+          0.4375,
+          0.4898,
+          0.4792,
+          0.4286
+        ],
+        "css_border_image": "border-image: url(FILE) 24 23 21 21 fill / 24px 23px 21px 21px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          21,
+          24,
+          23,
+          21
+        ]
+      }
+    },
+    {
+      "name": "btn_buy_pressed",
+      "file": "btn_buy_pressed.png",
+      "size": [
+        48,
+        46
+      ],
+      "nine_slice_LTRB": [
+        21,
+        21,
+        23,
+        21
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(21, 21, 25, 25)",
+        "unity_border_LBRT": [
+          21,
+          21,
+          23,
+          21
+        ],
+        "godot_patch_margin_LTRB": [
+          21,
+          21,
+          23,
+          21
+        ],
+        "unreal_margin_LTRB": [
+          0.4375,
+          0.4565,
+          0.4792,
+          0.4565
+        ],
+        "css_border_image": "border-image: url(FILE) 21 23 21 21 fill / 21px 23px 21px 21px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          21,
+          21,
+          23,
+          21
+        ]
+      }
+    },
+    {
+      "name": "icon_coin",
+      "file": "icon_coin.png",
+      "size": [
+        92,
+        92
+      ]
+    }
+  ]
+}

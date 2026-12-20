@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "neon",
+  "description": "Dark night-city UI: cyan neon borders, outer glow and a subtle inner glow.",
+  "colours": {
+    "surface": "#171a3d",
+    "surface_hover": "#232862",
+    "surface_pressed": "#0d0f27",
+    "border": "#22e6ff",
+    "accent": "#22e6ff",
+    "panel": "#0c0e25",
+    "field": "#06071a",
+    "knob": "#e6fbff",
+    "text": "#e6fbff"
+  },
+  "radius": 6,
+  "panel_radius": 10,
+  "pill": true,
+  "border_width": 2,
+  "gradient": { "top": "#1f2352", "bottom": "#121437" },
+  "shadow": { "dx": 0, "dy": 0, "blur": 6, "colour": "#22e6ff", "alpha": 0.45 },
+  "outline": null,
+  "glow": { "blur": 4, "alpha": 0.35, "colour": "#22e6ff" },
+  "highlight": { "alpha": 0.08, "height": 1, "colour": "#ffffff" }
+}

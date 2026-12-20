@@ -1,0 +1,11 @@
+{
+  "name": "ui-forger",
+  "owner": { "name": "IloveCreatingSkills" },
+  "plugins": [
+    {
+      "name": "ui-forger",
+      "source": "./",
+      "description": "Turn an image mockup, or a kit forged by code when there is no image tool, into game-ready UI pieces with 9-slice, for any engine."
+    }
+  ]
+}

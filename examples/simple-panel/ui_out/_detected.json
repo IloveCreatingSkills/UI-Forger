@@ -1,0 +1,45 @@
+{
+  "source": "example_sheet.png",
+  "pieces": [
+    {
+      "name": "piece_01",
+      "box": [
+        29,
+        29,
+        302,
+        222
+      ],
+      "slice": false
+    },
+    {
+      "name": "piece_02",
+      "box": [
+        379,
+        29,
+        222,
+        72
+      ],
+      "slice": false
+    },
+    {
+      "name": "piece_03",
+      "box": [
+        379,
+        129,
+        222,
+        72
+      ],
+      "slice": false
+    },
+    {
+      "name": "piece_04",
+      "box": [
+        439,
+        239,
+        92,
+        92
+      ],
+      "slice": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "source": "example_sheet.png",
+  "pieces": [
+    {"name": "panel_main", "box": [29, 29, 302, 222], "slice": true},
+    {"name": "btn_buy", "box": [379, 29, 222, 72], "slice": true},
+    {"name": "btn_buy_pressed", "box": [379, 129, 222, 72], "slice": true},
+    {"name": "icon_coin", "box": [439, 239, 92, 92], "slice": false}
+  ]
+}

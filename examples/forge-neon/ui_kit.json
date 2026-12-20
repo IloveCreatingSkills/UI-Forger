@@ -1,0 +1,1045 @@
+{
+  "source": "kit_manifest.json",
+  "scale": 1.0,
+  "generator": "forge_ui.py",
+  "theme": "neon",
+  "pixel_ratio": 1,
+  "pieces": [
+    {
+      "name": "neon-button",
+      "file": "neon-button.png",
+      "size": [
+        96,
+        40
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 81, 25)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.1562,
+          0.375,
+          0.1562,
+          0.375
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "button",
+      "state": "normal",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-button--hover",
+      "file": "neon-button--hover.png",
+      "size": [
+        96,
+        40
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 81, 25)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.1562,
+          0.375,
+          0.1562,
+          0.375
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "button",
+      "state": "hover",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-button--pressed",
+      "file": "neon-button--pressed.png",
+      "size": [
+        96,
+        40
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 81, 25)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.1562,
+          0.375,
+          0.1562,
+          0.375
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "button",
+      "state": "pressed",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-button--disabled",
+      "file": "neon-button--disabled.png",
+      "size": [
+        96,
+        40
+      ],
+      "nine_slice_LTRB": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(15, 15, 81, 25)",
+        "unity_border_LBRT": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "unreal_margin_LTRB": [
+          0.1562,
+          0.375,
+          0.1562,
+          0.375
+        ],
+        "css_border_image": "border-image: url(FILE) 15 15 15 15 fill / 15px 15px 15px 15px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "component": "button",
+      "state": "disabled",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-panel",
+      "file": "neon-panel.png",
+      "size": [
+        128,
+        128
+      ],
+      "nine_slice_LTRB": [
+        19,
+        19,
+        19,
+        19
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(19, 19, 109, 109)",
+        "unity_border_LBRT": [
+          19,
+          19,
+          19,
+          19
+        ],
+        "godot_patch_margin_LTRB": [
+          19,
+          19,
+          19,
+          19
+        ],
+        "unreal_margin_LTRB": [
+          0.1484,
+          0.1484,
+          0.1484,
+          0.1484
+        ],
+        "css_border_image": "border-image: url(FILE) 19 19 19 19 fill / 19px 19px 19px 19px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          19,
+          19,
+          19,
+          19
+        ]
+      },
+      "component": "panel",
+      "state": "normal",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-bar-track",
+      "file": "neon-bar-track.png",
+      "size": [
+        128,
+        24
+      ],
+      "nine_slice_LTRB": [
+        14,
+        11,
+        14,
+        12
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(14, 11, 114, 12)",
+        "unity_border_LBRT": [
+          14,
+          12,
+          14,
+          11
+        ],
+        "godot_patch_margin_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ],
+        "unreal_margin_LTRB": [
+          0.1094,
+          0.4583,
+          0.1094,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 11 14 12 14 fill / 11px 14px 12px 14px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ]
+      },
+      "component": "bar-track",
+      "state": "normal",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-bar-track--disabled",
+      "file": "neon-bar-track--disabled.png",
+      "size": [
+        128,
+        24
+      ],
+      "nine_slice_LTRB": [
+        14,
+        11,
+        14,
+        12
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(14, 11, 114, 12)",
+        "unity_border_LBRT": [
+          14,
+          12,
+          14,
+          11
+        ],
+        "godot_patch_margin_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ],
+        "unreal_margin_LTRB": [
+          0.1094,
+          0.4583,
+          0.1094,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 11 14 12 14 fill / 11px 14px 12px 14px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ]
+      },
+      "component": "bar-track",
+      "state": "disabled",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-bar-fill",
+      "file": "neon-bar-fill.png",
+      "size": [
+        128,
+        24
+      ],
+      "nine_slice_LTRB": [
+        14,
+        11,
+        14,
+        12
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(14, 11, 114, 12)",
+        "unity_border_LBRT": [
+          14,
+          12,
+          14,
+          11
+        ],
+        "godot_patch_margin_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ],
+        "unreal_margin_LTRB": [
+          0.1094,
+          0.4583,
+          0.1094,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 11 14 12 14 fill / 11px 14px 12px 14px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ]
+      },
+      "component": "bar-fill",
+      "state": "normal",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-bar-fill--disabled",
+      "file": "neon-bar-fill--disabled.png",
+      "size": [
+        128,
+        24
+      ],
+      "nine_slice_LTRB": [
+        14,
+        11,
+        14,
+        12
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(14, 11, 114, 12)",
+        "unity_border_LBRT": [
+          14,
+          12,
+          14,
+          11
+        ],
+        "godot_patch_margin_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ],
+        "unreal_margin_LTRB": [
+          0.1094,
+          0.4583,
+          0.1094,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 11 14 12 14 fill / 11px 14px 12px 14px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          14,
+          11,
+          14,
+          12
+        ]
+      },
+      "component": "bar-fill",
+      "state": "disabled",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-toggle-track",
+      "file": "neon-toggle-track.png",
+      "size": [
+        64,
+        32
+      ],
+      "nine_slice_LTRB": [
+        18,
+        15,
+        18,
+        16
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(18, 15, 46, 16)",
+        "unity_border_LBRT": [
+          18,
+          16,
+          18,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ],
+        "unreal_margin_LTRB": [
+          0.2812,
+          0.4688,
+          0.2812,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 15 18 16 18 fill / 15px 18px 16px 18px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ]
+      },
+      "component": "toggle-track",
+      "state": "normal",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-toggle-track--hover",
+      "file": "neon-toggle-track--hover.png",
+      "size": [
+        64,
+        32
+      ],
+      "nine_slice_LTRB": [
+        18,
+        15,
+        18,
+        16
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(18, 15, 46, 16)",
+        "unity_border_LBRT": [
+          18,
+          16,
+          18,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ],
+        "unreal_margin_LTRB": [
+          0.2812,
+          0.4688,
+          0.2812,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 15 18 16 18 fill / 15px 18px 16px 18px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ]
+      },
+      "component": "toggle-track",
+      "state": "hover",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-toggle-track--pressed",
+      "file": "neon-toggle-track--pressed.png",
+      "size": [
+        64,
+        32
+      ],
+      "nine_slice_LTRB": [
+        18,
+        15,
+        18,
+        16
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(18, 15, 46, 16)",
+        "unity_border_LBRT": [
+          18,
+          16,
+          18,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ],
+        "unreal_margin_LTRB": [
+          0.2812,
+          0.4688,
+          0.2812,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 15 18 16 18 fill / 15px 18px 16px 18px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ]
+      },
+      "component": "toggle-track",
+      "state": "pressed",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-toggle-track--disabled",
+      "file": "neon-toggle-track--disabled.png",
+      "size": [
+        64,
+        32
+      ],
+      "nine_slice_LTRB": [
+        18,
+        15,
+        18,
+        16
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(18, 15, 46, 16)",
+        "unity_border_LBRT": [
+          18,
+          16,
+          18,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ],
+        "unreal_margin_LTRB": [
+          0.2812,
+          0.4688,
+          0.2812,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 15 18 16 18 fill / 15px 18px 16px 18px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ]
+      },
+      "component": "toggle-track",
+      "state": "disabled",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-toggle-track--on",
+      "file": "neon-toggle-track--on.png",
+      "size": [
+        64,
+        32
+      ],
+      "nine_slice_LTRB": [
+        18,
+        15,
+        18,
+        16
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(18, 15, 46, 16)",
+        "unity_border_LBRT": [
+          18,
+          16,
+          18,
+          15
+        ],
+        "godot_patch_margin_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ],
+        "unreal_margin_LTRB": [
+          0.2812,
+          0.4688,
+          0.2812,
+          0.5
+        ],
+        "css_border_image": "border-image: url(FILE) 15 18 16 18 fill / 15px 18px 16px 18px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          18,
+          15,
+          18,
+          16
+        ]
+      },
+      "component": "toggle-track",
+      "state": "on",
+      "stretch": "horizontal",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-toggle-knob",
+      "file": "neon-toggle-knob.png",
+      "size": [
+        28,
+        28
+      ],
+      "component": "toggle-knob",
+      "state": "normal",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-toggle-knob--disabled",
+      "file": "neon-toggle-knob--disabled.png",
+      "size": [
+        28,
+        28
+      ],
+      "component": "toggle-knob",
+      "state": "disabled",
+      "stretch": "none",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot",
+      "file": "neon-slot.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 56, 56)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.125,
+          0.125,
+          0.125,
+          0.125
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "slot",
+      "state": "normal",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot--hover",
+      "file": "neon-slot--hover.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 56, 56)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.125,
+          0.125,
+          0.125,
+          0.125
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "slot",
+      "state": "hover",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot--pressed",
+      "file": "neon-slot--pressed.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 56, 56)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.125,
+          0.125,
+          0.125,
+          0.125
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "slot",
+      "state": "pressed",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-slot--disabled",
+      "file": "neon-slot--disabled.png",
+      "size": [
+        64,
+        64
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 56, 56)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.125,
+          0.125,
+          0.125,
+          0.125
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "slot",
+      "state": "disabled",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-input-field",
+      "file": "neon-input-field.png",
+      "size": [
+        160,
+        40
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 152, 32)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.05,
+          0.2,
+          0.05,
+          0.2
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "input-field",
+      "state": "normal",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-input-field--hover",
+      "file": "neon-input-field--hover.png",
+      "size": [
+        160,
+        40
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 152, 32)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.05,
+          0.2,
+          0.05,
+          0.2
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "input-field",
+      "state": "hover",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-input-field--pressed",
+      "file": "neon-input-field--pressed.png",
+      "size": [
+        160,
+        40
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 152, 32)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.05,
+          0.2,
+          0.05,
+          0.2
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "input-field",
+      "state": "pressed",
+      "stretch": "both",
+      "pixel_ratio": 1
+    },
+    {
+      "name": "neon-input-field--disabled",
+      "file": "neon-input-field--disabled.png",
+      "size": [
+        160,
+        40
+      ],
+      "nine_slice_LTRB": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "engines": {
+        "roblox_SliceCenter": "Rect.new(8, 8, 152, 32)",
+        "unity_border_LBRT": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "godot_patch_margin_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "unreal_margin_LTRB": [
+          0.05,
+          0.2,
+          0.05,
+          0.2
+        ],
+        "css_border_image": "border-image: url(FILE) 8 8 8 8 fill / 8px 8px 8px 8px stretch;",
+        "gamemaker_nine_slice_LTRB": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "component": "input-field",
+      "state": "disabled",
+      "stretch": "both",
+      "pixel_ratio": 1
+    }
+  ]
+}

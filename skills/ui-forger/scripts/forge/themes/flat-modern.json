@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "flat-modern",
+  "description": "Calm dark slate UI with a blue call-to-action button, sky accent, flat fills, thin borders, soft drop shadow.",
+  "colours": {
+    "surface": "#3b82f6",
+    "surface_hover": "#5b98f8",
+    "surface_pressed": "#2c6ad8",
+    "border": "#2d63c9",
+    "accent": "#38bdf8",
+    "panel": "#1e293b",
+    "field": "#0f172a",
+    "knob": "#f1f5f9",
+    "text": "#f8fafc"
+  },
+  "radius": 8,
+  "panel_radius": 12,
+  "pill": true,
+  "border_width": 1,
+  "gradient": null,
+  "shadow": { "dx": 0, "dy": 2, "blur": 4, "colour": "#000000", "alpha": 0.35 },
+  "outline": null,
+  "glow": null,
+  "highlight": { "alpha": 0.18, "height": 1, "colour": "#ffffff" }
+}
