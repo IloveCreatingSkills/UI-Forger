@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.1 (Luau kit polish, version number unchanged)
+
+- Inventory: Equip/Drop pinned below a scrolling detail panel with a hairline divider, so nothing is cut on phones; larger item name, darker rarity-tinted icon well.
+- Settings: Reset/Done pinned at the bottom (were hidden below the scroll), section headers with an accent bar and better contrast on glass.
+- Shop: darker rarity-tinted picture wells, shorter cards on short screens, price turns red when you cannot afford it.
+- Windows get a compact mode on short (landscape phone) screens. Confirm dialog text and icon are centred; darker scrim on glass.
+- Icons: dark outline pass on item icons so they read on light backgrounds; cart, crystal, armour and shield redrawn. Icon-only buttons draw bigger glyphs. Small text is 14 px in every theme.
+- Slots: hover uses a neutral border, selected gets a tinted fill so it is obvious.
+
 ## v0.4.0 (Route C: Luau UI from code, the default for Roblox)
 
 One prompt now gives a finished, themed Roblox UI as code, with no image to make or upload.

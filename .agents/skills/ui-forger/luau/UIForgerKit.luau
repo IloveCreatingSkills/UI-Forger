@@ -119,7 +119,7 @@ local themes: { [string]: Theme } = {
 		shine = { transparency = 0.88, height = 1 },
 		fontBold = gotham(Enum.FontWeight.Bold), fontMedium = gotham(Enum.FontWeight.Medium),
 		fontRegular = gotham(Enum.FontWeight.Regular),
-		sizeTitle = 20, sizeBody = 16, sizeSmall = 13,
+		sizeTitle = 20, sizeBody = 16, sizeSmall = 14,
 		rarity = RARITY,
 	},
 	["cartoon-outline"] = {
@@ -169,7 +169,7 @@ local themes: { [string]: Theme } = {
 		shine = { transparency = 0.55, height = 1 },
 		fontBold = gotham(Enum.FontWeight.SemiBold), fontMedium = gotham(Enum.FontWeight.Medium),
 		fontRegular = gotham(Enum.FontWeight.Regular),
-		sizeTitle = 20, sizeBody = 16, sizeSmall = 13,
+		sizeTitle = 20, sizeBody = 16, sizeSmall = 14,
 		rarity = RARITY,
 	},
 	["flat-modern"] = {
@@ -194,7 +194,7 @@ local themes: { [string]: Theme } = {
 		shine = { transparency = 0.82, height = 1 },
 		fontBold = gotham(Enum.FontWeight.SemiBold), fontMedium = gotham(Enum.FontWeight.Medium),
 		fontRegular = gotham(Enum.FontWeight.Regular),
-		sizeTitle = 20, sizeBody = 16, sizeSmall = 13,
+		sizeTitle = 20, sizeBody = 16, sizeSmall = 14,
 		rarity = RARITY,
 	},
 }
@@ -308,9 +308,22 @@ type IconCtx = {
 	accent: Color3,
 	ink: Color3,
 	strokes: { { inst: any, frac: number } },
+	outline: number, -- > 0 while drawing the dark outline pass: every shape grows by this much
+}
+
+-- Item and colour icons get a dark outline pass first, so pale shapes read on
+-- light fills (cream panels, glass buttons) as well as on dark wells.
+local OUTLINE_FRAC = 0.05
+local OUTLINED: { [string]: boolean } = {
+	blaster = true, sword = true, flask = true, chip = true, crystal = true, battery = true, armour = true,
+	shield = true, heart = true, star = true, coin = true, bolt = true, gift = true, warning = true,
 }
 
 local function ibox(ic: IconCtx, x: number, y: number, w: number, h: number, color: Color3, round: number?, rot: number?, alpha: number?): any
+	local o = ic.outline
+	if o > 0 then
+		x, y, w, h, color, alpha = x - o, y - o, w + o * 2, h + o * 2, ic.ink, 0
+	end
 	local f = make("Frame", {
 		BackgroundColor3 = color, BackgroundTransparency = alpha or 0, BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x + w / 2, y + h / 2),
@@ -327,6 +340,9 @@ local function icircle(ic: IconCtx, cx: number, cy: number, d: number, color: Co
 end
 
 local function iline(ic: IconCtx, x1: number, y1: number, x2: number, y2: number, th: number, color: Color3, alpha: number?): any
+	if ic.outline > 0 then
+		th, color, alpha = th + ic.outline * 2, ic.ink, 0
+	end
 	local dx, dy = x2 - x1, y2 - y1
 	local len = math.sqrt(dx * dx + dy * dy)
 	local f = make("Frame", {
@@ -340,6 +356,10 @@ end
 
 -- Outline shape: a hollow frame whose UIStroke thickness follows the icon size.
 local function iring(ic: IconCtx, x: number, y: number, w: number, h: number, frac: number, color: Color3, round: number, alpha: number?): any
+	local o = ic.outline
+	if o > 0 then
+		x, y, w, h, frac, color, alpha = x - o, y - o, w + o * 2, h + o * 2, frac + o * 2, ic.ink, 0
+	end
 	local f = make("Frame", {
 		BackgroundTransparency = 1, BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x + w / 2, y + h / 2),
@@ -354,6 +374,19 @@ end
 -- Triangle with a 90 degree tip made by clipping a rotated square.
 local function itri(ic: IconCtx, x: number, y: number, w: number, dir: string, color: Color3, alpha: number?): any
 	local horizontal = dir == "left" or dir == "right"
+	local o = ic.outline
+	if o > 0 then
+		-- offset a right-angled triangle by o: base edge moves o, the tip o * sqrt(2)
+		local grow = o * (1 + math.sqrt(2))
+		if horizontal then
+			y, w = y - grow, w + grow * 2
+			x = if dir == "right" then x - o else x - (grow - o)
+		else
+			x, w = x - grow, w + grow * 2
+			y = if dir == "down" then y - o else y - (grow - o)
+		end
+		color, alpha = ic.ink, 0
+	end
 	local cw, ch = if horizontal then w / 2 else w, if horizontal then w else w / 2
 	local clip = make("Frame", {
 		BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
@@ -430,10 +463,17 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		icircle(ic, 0.3, 0.32, 0.1, Color3.new(1, 1, 1), 0.55)
 	end,
 	shield = function(ic)
-		ibox(ic, 0.2, 0.14, 0.6, 0.44, ic.color, 0.22)
-		itri(ic, 0.2, 0.5, 0.6, "down", ic.color)
-		iline(ic, 0.36, 0.38, 0.46, 0.5, 0.09, ic.ink, 0.3)
-		iline(ic, 0.46, 0.5, 0.66, 0.26, 0.09, ic.ink, 0.3)
+		-- heater shield: rim, lighter inner face, centre ridge and a boss
+		-- box top + a 45 degree square for the point, so the outline pass stays even
+		local rim = darken(ic.color, 0.28)
+		local outer, inner = 0.33 * math.sqrt(2), 0.25 * math.sqrt(2)
+		ibox(ic, 0.17, 0.1, 0.66, 0.42, rim, 0.16)
+		ibox(ic, 0.5 - outer / 2, 0.5 - outer / 2, outer, outer, rim, 0.12, 45)
+		ibox(ic, 0.25, 0.18, 0.5, 0.34, ic.color, 0.12)
+		ibox(ic, 0.5 - inner / 2, 0.5 - inner / 2, inner, inner, ic.color, 0.12, 45)
+		ibox(ic, 0.25, 0.18, 0.25, 0.3, Color3.new(1, 1, 1), 0.12, 0, 0.8)
+		iline(ic, 0.5, 0.22, 0.5, 0.68, 0.06, rim)
+		icircle(ic, 0.5, 0.4, 0.16, lighten(ic.color, 0.55))
 	end,
 	coin = function(ic)
 		icircle(ic, 0.5, 0.5, 0.86, ic.color)
@@ -465,12 +505,14 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		ibox(ic, 0.43, 0.58, 0.14, 0.28, ic.ink, 0.15, 0, 0.3)
 	end,
 	cart = function(ic)
-		iline(ic, 0.1, 0.2, 0.26, 0.2, 0.09, ic.color)
-		iline(ic, 0.26, 0.2, 0.34, 0.6, 0.09, ic.color)
-		ibox(ic, 0.3, 0.3, 0.54, 0.3, ic.color, 0.18)
-		iline(ic, 0.34, 0.68, 0.8, 0.68, 0.07, ic.color)
-		icircle(ic, 0.4, 0.82, 0.14, ic.color)
-		icircle(ic, 0.72, 0.82, 0.14, ic.color)
+		-- handle, a basket that narrows to the bottom, base rail, two wheels
+		iline(ic, 0.08, 0.18, 0.22, 0.18, 0.11, ic.color)
+		iline(ic, 0.22, 0.18, 0.33, 0.66, 0.11, ic.color)
+		ibox(ic, 0.26, 0.27, 0.66, 0.22, ic.color, 0.25)
+		ibox(ic, 0.31, 0.42, 0.53, 0.16, ic.color, 0.3)
+		iline(ic, 0.33, 0.68, 0.82, 0.68, 0.09, ic.color)
+		icircle(ic, 0.4, 0.84, 0.17, ic.color)
+		icircle(ic, 0.75, 0.84, 0.17, ic.color)
 	end,
 	gift = function(ic)
 		ibox(ic, 0.2, 0.46, 0.6, 0.4, ic.color, 0.1)
@@ -528,12 +570,18 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		icircle(ic, 0.5, 0.5, 0.12, ic.ink, 0.3)
 	end,
 	crystal = function(ic)
-		local c = hex("#7dd3fc")
-		itri(ic, 0.26, 0.1, 0.48, "up", c)
-		ibox(ic, 0.26, 0.34, 0.48, 0.28, c)
-		itri(ic, 0.26, 0.6, 0.48, "down", hex("#38bdf8"))
-		ibox(ic, 0.26, 0.34, 0.2, 0.28, Color3.new(1, 1, 1), 0, 0, 0.7)
-		icircle(ic, 0.4, 0.3, 0.08, Color3.new(1, 1, 1), 0.2)
+		-- cut gem: trapezoid crown (box + two 45 degree halves), pointed pavilion,
+		-- darker centre facet, crown facet lines and a girdle highlight
+		local hi, mid, deep, edge = hex("#a5f3fc"), hex("#22c3ee"), hex("#0e7490"), hex("#38bdf8")
+		itri(ic, 0.14, 0.18, 0.44, "up", hi)
+		itri(ic, 0.42, 0.18, 0.44, "up", hi)
+		ibox(ic, 0.34, 0.18, 0.32, 0.22, hi)
+		itri(ic, 0.14, 0.4, 0.72, "down", mid)
+		itri(ic, 0.34, 0.4, 0.32, "down", deep)
+		iline(ic, 0.37, 0.2, 0.5, 0.39, 0.035, edge)
+		iline(ic, 0.63, 0.2, 0.5, 0.39, 0.035, edge)
+		iline(ic, 0.16, 0.405, 0.84, 0.405, 0.035, hex("#ecfeff"))
+		icircle(ic, 0.31, 0.3, 0.07, Color3.new(1, 1, 1), 0.1)
 	end,
 	battery = function(ic)
 		ibox(ic, 0.14, 0.3, 0.66, 0.4, hex("#cbd5e1"), 0.18)
@@ -544,12 +592,15 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		end
 	end,
 	armour = function(ic)
-		local a = hex("#94a3b8")
-		ibox(ic, 0.3, 0.28, 0.4, 0.56, a, 0.14)
-		ibox(ic, 0.1, 0.2, 0.26, 0.28, hex("#64748b"), 0.3)
-		ibox(ic, 0.64, 0.2, 0.26, 0.28, hex("#64748b"), 0.3)
-		ibox(ic, 0.42, 0.14, 0.16, 0.14, ic.ink, 0.5, 0, 0.3)
-		ibox(ic, 0.46, 0.34, 0.08, 0.4, ic.accent, 0.4)
+		-- chest plate: shoulder guards, torso, belt, collar and a chest gem
+		local plate, guard = hex("#b4c3d6"), hex("#5d6f8a")
+		icircle(ic, 0.25, 0.32, 0.3, guard)
+		icircle(ic, 0.75, 0.32, 0.3, guard)
+		ibox(ic, 0.27, 0.2, 0.46, 0.64, plate, 0.22)
+		ibox(ic, 0.27, 0.62, 0.46, 0.1, hex("#43536b"), 0.3)
+		ibox(ic, 0.4, 0.17, 0.2, 0.1, hex("#43536b"), 0.5)
+		iline(ic, 0.5, 0.3, 0.5, 0.58, 0.05, Color3.new(1, 1, 1), 0.35)
+		icircle(ic, 0.5, 0.44, 0.13, ic.accent)
 	end,
 }
 
@@ -679,6 +730,7 @@ export type IconOpts = {
 	position: UDim2?,
 	anchor: Vector2?,
 	layoutOrder: number?,
+	outline: boolean?, -- dark outline pass (default: on for item and colour icons)
 }
 
 function UI.Icon(self: UI, parent: Instance, name: string, o: IconOpts?): Frame
@@ -700,7 +752,14 @@ function UI.Icon(self: UI, parent: Instance, name: string, o: IconOpts?): Frame
 		accent = opts.accent or self.theme.accent,
 		ink = self.theme.ink,
 		strokes = {},
+		outline = 0,
 	}
+	local outlined = if opts.outline == nil then OUTLINED[name] == true else opts.outline
+	if outlined then
+		ic.outline = OUTLINE_FRAC
+		recipe(ic)
+		ic.outline = 0
+	end
 	recipe(ic)
 	local function refit()
 		local w = math.max(root.AbsoluteSize.X, 1)
@@ -776,7 +835,13 @@ local function buildButton(self: UI, parent: Instance, props: ButtonProps, iconO
 	pad(content, 8, 0, 8, 0)
 	local iconColor = if variant == "secondary" then th.text else pal.text
 	if props.icon then
-		self:Icon(content, props.icon, { size = if iconOnly then 24 else 22, color = iconColor, accent = th.accent })
+		-- icon-only buttons: glyph about half the button, never under 24 px
+		local glyph = 22
+		if iconOnly then
+			local sz = props.size
+			glyph = if sz then math.max(24, math.floor(math.min(sz.X.Offset, sz.Y.Offset - dy) * 0.52)) else 24
+		end
+		self:Icon(content, props.icon, { size = glyph, color = iconColor, accent = th.accent })
 	end
 	local text: any = nil
 	if props.text and not iconOnly then
@@ -913,6 +978,24 @@ function UI.Window(self: UI, parent: Instance, props: WindowProps): WindowHandle
 	local body: any = make("Frame", {
 		Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 70), Size = UDim2.new(1, -24, 1, -82),
 	}, panel)
+	-- Short screens (landscape phones): the window takes more of the screen and
+	-- the title plate gets 8 px shorter, so the body keeps room for content.
+	local host: any = parent
+	if host:IsA("GuiBase2d") then
+		local function fit()
+			local ph = host.AbsoluteSize.Y
+			if ph <= 0 then return end
+			local short = ph < 460
+			if not props.size then
+				root.Size = if short then UDim2.fromScale(0.94, 0.94) else UDim2.fromScale(0.92, 0.88)
+			end
+			plate.Size = UDim2.new(1, -16, 0, if short then 44 else 52)
+			body.Position = UDim2.fromOffset(12, if short then 60 else 70)
+			body.Size = UDim2.new(1, -24, 1, if short then -70 else -82)
+		end
+		self.maid:give(host:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
+		fit()
+	end
 	return { Root = root, Panel = panel, Plate = plate, Body = body, Title = title, Close = closeHandle }
 end
 
@@ -991,7 +1074,7 @@ function UI.ProgressBar(self: UI, parent: Instance, props: ProgressProps): Progr
 	end
 	local txt = label(self, track, props.text or "", {
 		Name = "Label", Size = UDim2.new(1, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Center, FontFace = th.fontBold,
-		TextSize = math.max(th.sizeSmall - 2, 10), TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5,
+		TextSize = math.max(th.sizeSmall - 2, 12), TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5,
 		TextStrokeColor3 = Color3.new(0, 0, 0), ZIndex = 3,
 	})
 	local handle: ProgressHandle = {
@@ -1258,13 +1341,15 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 		local col, tr = th.field, th.fieldTransparency
 		local sc, sCol, sTh, sTr = 1, th.slotStroke, if cartoon then 3 else 2, if th.name == "glass" then 0.5 else 0.25
 		if state == "hover" then
-			col, sc, sCol, sTr = lighten(th.field, 0.12), 1.04, th.accent:Lerp(th.slotStroke, 0.35), 0
+			-- hover: lighter well and a neutral bright border (accent is kept for selected)
+			col, sc, sCol, sTr = lighten(th.field, 0.12), 1.04, if cartoon then th.slotStroke else lighten(th.slotStroke, 0.35), 0
 			if th.name == "glass" then tr = math.max(th.fieldTransparency - 0.15, 0) end
 		elseif state == "pressed" then
 			sc, col = 0.95, darken(th.field, 0.15)
 		elseif state == "selected" then
 			sCol, sTh, sTr, sc = th.accent, if cartoon then 4 else 3, 0, 1.0
 			if cartoon then sCol = th.success end
+			col = th.field:Lerp(sCol, 0.16)
 		elseif state == "disabled" then
 			tr = math.min(tr + 0.3, 0.9)
 			sTr = 0.7
@@ -1362,8 +1447,12 @@ export type DialogHandle = { Root: Frame, Window: WindowHandle, Confirm: ButtonH
 
 function UI.ConfirmDialog(self: UI, parent: Instance, props: DialogProps): DialogHandle
 	local th = self.theme
+	-- glass: tint the scrim with the backdrop colour instead of grey, so the
+	-- frosted panel keeps colour and white text stays readable on it
+	local glassy = th.name == "glass"
 	local dim: any = make("Frame", {
-		Name = "Dialog", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0,
+		Name = "Dialog", BackgroundColor3 = if glassy then darken(th.backdrop, 0.55) else Color3.new(0, 0, 0),
+		BackgroundTransparency = if glassy then 0.3 else 0.45, BorderSizePixel = 0,
 		Size = UDim2.fromScale(1, 1), ZIndex = 50, Active = true,
 	}, parent)
 	local function close()
@@ -1375,10 +1464,13 @@ function UI.ConfirmDialog(self: UI, parent: Instance, props: DialogProps): Dialo
 		onClose = function() close(); if props.onCancel then props.onCancel() end end,
 	})
 	local ic = props.icon or (if props.danger then "warning" else "info")
-	self:Icon(win.Body, ic, { size = 44, position = UDim2.fromOffset(2, 4) })
-	label(self, win.Body, props.message or "This cannot be undone.", {
-		Position = UDim2.fromOffset(60, 0), Size = UDim2.new(1, -60, 0, 72), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top,
-		TextColor3 = th.text, TextSize = th.sizeBody,
+	-- message area between the title and the buttons; icon and text are centred
+	-- in it so short and two-line messages both sit balanced
+	local msg = make("Frame", { Name = "Message", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -64) }, win.Body)
+	self:Icon(msg, ic, { size = 40, position = UDim2.new(0, 4, 0.5, 0), anchor = Vector2.new(0, 0.5) })
+	label(self, msg, props.message or "This cannot be undone.", {
+		Name = "Text", Position = UDim2.fromOffset(60, 0), Size = UDim2.new(1, -64, 1, 0), TextWrapped = true,
+		TextColor3 = th.text, TextSize = th.sizeBody, LineHeight = 1.1,
 	})
 	local row = make("Frame", { Name = "Buttons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 56) }, win.Body)
 	list(row, false, 10)
@@ -1463,46 +1555,75 @@ SCREENS.inventory = function(ui, stage, data, handle)
 		Name = "Detail", BackgroundColor3 = th.field, BackgroundTransparency = th.fieldTransparency, BorderSizePixel = 0,
 	}, body)
 	skin(ui, detail, { radius = th.radius, stroke = th.slotStroke, strokeTh = if th.name == "cartoon-outline" then 2 else 1, strokeTr = 0.3 })
+	-- The action buttons are pinned to the bottom of the detail panel, outside
+	-- the scrolling part, so a short panel (phones) never cuts them off.
+	local ACTIONS_H = MIN_TOUCH + 4
 	local scroll: any = make("ScrollingFrame", {
-		Name = "DetailScroll", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1),
+		Name = "DetailScroll", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -(ACTIONS_H + 25)),
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = th.accent,
-		ElasticBehavior = Enum.ElasticBehavior.Never,
+		ScrollBarImageTransparency = 0.3, ElasticBehavior = Enum.ElasticBehavior.Never, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 	}, detail)
-	pad(scroll, 10, 10, 10, 10)
+	pad(scroll, 12, 12, 12, 8)
 	list(scroll, true, 8)
+	local actions: any = make("Frame", {
+		Name = "Actions", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 12, 1, -12), Size = UDim2.new(1, -24, 0, ACTIONS_H),
+	}, detail)
+	list(actions, false, 8)
+	-- hairline between the scrolling text and the pinned buttons
+	local rule: any = make("Frame", {
+		Name = "FooterRule", BackgroundColor3 = th.fieldTextDim, BackgroundTransparency = 0.8, BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -(ACTIONS_H + 18)), Size = UDim2.new(1, -24, 0, 1),
+	}, detail)
 
-	local function show(item: ItemData?)
-		for _, c in scroll:GetChildren() do
+	local function clear(container: Instance)
+		for _, c in container:GetChildren() do
 			if c:IsA("GuiObject") then c:Destroy() end
 		end
+	end
+
+	local function show(item: ItemData?)
+		clear(scroll)
+		clear(actions)
+		scroll.CanvasPosition = Vector2.zero
 		if not item then
+			actions.Visible = false
+			rule.Visible = false
+			scroll.Size = UDim2.fromScale(1, 1)
 			label(ui, scroll, "Select an item", { Size = UDim2.new(1, 0, 0, 40), TextColor3 = th.fieldTextDim, TextXAlignment = Enum.TextXAlignment.Center })
 			return
 		end
+		actions.Visible = true
+		rule.Visible = true
+		scroll.Size = UDim2.new(1, 0, 1, -(ACTIONS_H + 25))
+		local rc = th.rarity[item.rarity or "common"] or th.rarity.common
 		local head = make("Frame", { Name = "Head", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 64), LayoutOrder = 1 }, scroll)
-		local box = make("Frame", { BackgroundColor3 = th.panel, BackgroundTransparency = math.max(th.panelTransparency, 0.2), BorderSizePixel = 0, Size = UDim2.fromOffset(64, 64) }, head)
-		skin(ui, box, { radius = th.radius, stroke = th.rarity[item.rarity or "common"], strokeTh = 2, strokeTr = 0.1 })
+		-- darker well than the panel so pale item icons keep their contrast
+		local box = make("Frame", { Name = "IconWell", BackgroundColor3 = darken(th.field, 0.35), BackgroundTransparency = math.max(th.fieldTransparency - 0.2, 0), BorderSizePixel = 0, Size = UDim2.fromOffset(64, 64) }, head)
+		skin(ui, box, { radius = th.radius, stroke = rc, strokeTh = 2, strokeTr = 0 })
+		local wellTint = make("Frame", { Name = "Tint", BackgroundColor3 = rc, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Active = false }, box)
+		corner(wellTint, th.radius)
+		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.6) }) }, wellTint)
 		local ic = ui:Icon(box, item.icon or "gift", { size = 40 })
 		ic.AnchorPoint = Vector2.new(0.5, 0.5)
 		ic.Position = UDim2.fromScale(0.5, 0.5)
-		ic.Size = UDim2.fromScale(0.68, 0.68)
-		label(ui, head, item.name or "", { Position = UDim2.fromOffset(76, 4), Size = UDim2.new(1, -76, 0, 28), FontFace = th.fontBold, TextSize = th.sizeBody + 1, TextColor3 = th.fieldText, TextTruncate = Enum.TextTruncate.AtEnd })
-		local badge = ui:Badge(head, string.upper(item.rarity or "common"), th.rarity[item.rarity or "common"])
+		ic.Size = UDim2.fromScale(0.7, 0.7)
+		label(ui, head, item.name or "", { Name = "ItemName", Position = UDim2.fromOffset(76, 6), Size = UDim2.new(1, -76, 0, 24), FontFace = th.fontBold, TextSize = th.sizeBody + 2, TextColor3 = th.fieldText, TextTruncate = Enum.TextTruncate.AtEnd })
+		local badge = ui:Badge(head, string.upper(item.rarity or "common"), rc)
 		badge.Position = UDim2.fromOffset(76, 36)
 		local desc = label(ui, scroll, item.description or "", {
 			Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextColor3 = th.fieldTextDim,
-			TextSize = th.sizeBody - 2, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 3,
+			FontFace = th.fontRegular, TextSize = th.sizeSmall, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 2, LineHeight = 1.1,
 		})
 		desc.Name = "Desc"
-		local statsBox = make("Frame", { Name = "Stats", BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 0), LayoutOrder = 4 }, scroll)
+		local statsBox = make("Frame", { Name = "Stats", BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 0), LayoutOrder = 3 }, scroll)
 		list(statsBox, true, 0)
 		for i, st in item.stats or {} do
-			ui:StatRow(statsBox, st[1], st[2], { layoutOrder = i, onField = true })
+			if i > 1 then ui:Divider(statsBox, i * 2 - 1).BackgroundTransparency = 0.85 end
+			ui:StatRow(statsBox, st[1], st[2], { layoutOrder = i * 2, onField = true })
 		end
-		local row = make("Frame", { Name = "Actions", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 54), LayoutOrder = 2 }, scroll)
-		list(row, false, 8)
 		local equip: ButtonHandle
-		equip = ui:Button(row, {
+		equip = ui:Button(actions, {
 			text = if item.disabled then "Locked" else pick(data, "actionText", "Equip"), icon = if item.disabled then "lock" else "check", size = UDim2.new(0.6, -4, 1, 0),
 			disabled = item.disabled == true, name = "Equip",
 			onClick = function()
@@ -1510,7 +1631,7 @@ SCREENS.inventory = function(ui, stage, data, handle)
 				if data.onEquip then data.onEquip(item) end
 			end,
 		})
-		ui:Button(row, { text = "Drop", variant = "secondary", size = UDim2.new(0.4, -4, 1, 0), layoutOrder = 2, name = "Drop", disabled = item.disabled == true })
+		ui:Button(actions, { text = "Drop", variant = "secondary", size = UDim2.new(0.4, -4, 1, 0), layoutOrder = 2, name = "Drop", disabled = item.disabled == true })
 	end
 
 	tabBar = ui:TabBar(body, {
@@ -1534,7 +1655,9 @@ SCREENS.inventory = function(ui, stage, data, handle)
 			detail.Position = UDim2.new(0.6, 6, 0, top)
 			detail.Size = UDim2.new(0.4, -6, 1, -top)
 		else
-			local dh = math.clamp(h * 0.42, 150, 210)
+			-- grid keeps at least one row of cells; the detail panel gets the rest, up to 280
+			local dh = math.clamp(h * 0.46, 196, 280)
+			dh = math.max(math.min(dh, h - top - 8 - 96), 160)
 			grid.Root.Position = UDim2.fromOffset(0, top)
 			grid.Root.Size = UDim2.new(1, 0, 1, -top - dh - 8)
 			detail.Position = UDim2.new(0, 0, 1, -dh)
@@ -1583,11 +1706,20 @@ SCREENS.shop = function(ui, stage, data, handle)
 	local grid: any = make("UIGridLayout", {
 		CellPadding = UDim2.fromOffset(10, 10), CellSize = UDim2.fromOffset(150, 216), SortOrder = Enum.SortOrder.LayoutOrder,
 	}, scroll)
+	-- Card height: 216 normally, 184 when the list is short (landscape phones)
+	-- so one whole row of cards stays visible.
+	local cardH = 216
+	local build: () -> ()
 	local function refit()
 		local w = scroll.AbsoluteSize.X - 12 - 6
 		if w <= 0 then return end
 		local cols = math.clamp(math.floor((w + 10) / 160), 2, 5)
-		grid.CellSize = UDim2.fromOffset(math.floor((w - 10 * (cols - 1)) / cols), 216)
+		local want = if scroll.AbsoluteSize.Y > 0 and scroll.AbsoluteSize.Y < 236 then 184 else 216
+		grid.CellSize = UDim2.fromOffset(math.floor((w - 10 * (cols - 1)) / cols), want)
+		if want ~= cardH then
+			cardH = want
+			build()
+		end
 	end
 	local function buy(it: ItemData)
 		local price = it.price or 0
@@ -1607,7 +1739,8 @@ SCREENS.shop = function(ui, stage, data, handle)
 			end,
 		})
 	end
-	local function build()
+	build = function()
+		local picH = cardH - 124
 		for _, c in scroll:GetChildren() do
 			if c:IsA("GuiObject") then c:Destroy() end
 		end
@@ -1622,24 +1755,29 @@ SCREENS.shop = function(ui, stage, data, handle)
 					BorderSizePixel = 0, LayoutOrder = order,
 				}, scroll)
 				skin(ui, card, { radius = th.radius + 2, stroke = th.slotStroke, strokeTh = if th.name == "cartoon-outline" then 3 else 1.5, strokeTr = 0.25 })
-				local pic = make("Frame", { Name = "Pic", BackgroundColor3 = rc, BackgroundTransparency = 0.82, BorderSizePixel = 0, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 92) }, card)
+				-- picture well: darker than the card, rarity glow from the bottom, rarity line on top
+				local pic = make("Frame", { Name = "Pic", BackgroundColor3 = darken(th.field, 0.3), BackgroundTransparency = math.max(th.fieldTransparency - 0.2, 0), BorderSizePixel = 0, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, picH), ClipsDescendants = true }, card)
 				corner(pic, th.radius)
-				make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) }) }, pic)
-				local ic = ui:Icon(pic, it.icon or "gift", { size = 64 })
+				local glowFill = make("Frame", { Name = "RarityGlow", BackgroundColor3 = rc, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Active = false }, pic)
+				corner(glowFill, th.radius)
+				make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.92), NumberSequenceKeypoint.new(1, 0.45) }) }, glowFill)
+				local rline = make("Frame", { Name = "RarityLine", BackgroundColor3 = rc, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.new(1, -2 * th.radius, 0, 3), Active = false }, pic)
+				corner(rline, 2)
+				local iconPx = math.min(picH - 16, 68)
+				local ic = ui:Icon(pic, it.icon or "gift", { size = iconPx })
 				ic.AnchorPoint = Vector2.new(0.5, 0.5)
-				ic.Position = UDim2.fromScale(0.5, 0.5)
-				ic.Size = UDim2.fromOffset(66, 66)
-				label(ui, card, it.name or "", { Position = UDim2.fromOffset(8, 104), Size = UDim2.new(1, -16, 0, 22), FontFace = th.fontBold, TextSize = th.sizeBody - 1, TextColor3 = th.fieldText, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
-				local pr = make("Frame", { Name = "Price", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 128), Size = UDim2.new(1, 0, 0, 22) }, card)
+				ic.Position = UDim2.fromScale(0.5, 0.52)
+				label(ui, card, it.name or "", { Name = "ItemName", Position = UDim2.fromOffset(8, picH + 14), Size = UDim2.new(1, -16, 0, 20), FontFace = th.fontBold, TextSize = th.sizeBody - 1, TextColor3 = th.fieldText, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
+				local pr = make("Frame", { Name = "Price", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, picH + 36), Size = UDim2.new(1, 0, 0, 20) }, card)
 				local pl = list(pr, false, 5)
 				pl.HorizontalAlignment = Enum.HorizontalAlignment.Center
 				pl.VerticalAlignment = Enum.VerticalAlignment.Center
 				ui:Icon(pr, "coin", { size = 18 })
-				label(ui, pr, tostring(it.price or 0), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), FontFace = th.fontBold, TextColor3 = th.fieldText, LayoutOrder = 2 })
+				label(ui, pr, tostring(it.price or 0), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), FontFace = th.fontBold, TextColor3 = if coins >= (it.price or 0) then th.fieldText else th.danger, LayoutOrder = 2 })
 				local owned = it.owned == true
 				cards[it.id or tostring(order)] = ui:Button(card, {
 					text = if owned then "Owned" else "Buy", icon = if owned then "check" else nil, variant = "primary", disabled = owned,
-					position = UDim2.fromOffset(8, 156), size = UDim2.new(1, -16, 0, 50), name = "Buy",
+					position = UDim2.new(0, 8, 1, -8), anchor = Vector2.new(0, 1), size = UDim2.new(1, -16, 0, 50), name = "Buy",
 					onClick = function() buy(it) end,
 				})
 			end
@@ -1665,19 +1803,35 @@ SCREENS.settings = function(ui, stage, data, handle)
 	})
 	local win = ui:Window(stage, { title = pick(data, "title", "Settings"), maxSize = Vector2.new(620, 600), onClose = data.onClose or function() handle.Destroy() end })
 	local scroll: any = make("ScrollingFrame", {
-		Name = "Rows", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), CanvasSize = UDim2.new(),
+		Name = "Rows", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -(MIN_TOUCH + 4 + 12)), CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent, ElasticBehavior = Enum.ElasticBehavior.Never,
 	}, win.Body)
-	pad(scroll, 4, 2, 10, 8)
+	pad(scroll, 0, 2, 12, 8)
 	list(scroll, true, 6)
 	local order = 0
 	local function nextOrder(): number
 		order += 1
 		return order
 	end
+	-- Section header: accent bar + small caps on a faint strip (glass gets a
+	-- dark strip so the white caption keeps its contrast on bright backdrops).
 	local function header(text: string)
-		label(ui, scroll, string.upper(text), { Size = UDim2.new(1, 0, 0, 26), FontFace = th.fontBold, TextSize = th.sizeSmall, TextColor3 = if th.name == "cartoon-outline" then darken(th.accent, 0.45) elseif th.name == "glass" then th.text else th.accent, LayoutOrder = nextOrder() })
-		ui:Divider(scroll, nextOrder())
+		local o = nextOrder()
+		local strip: any = make("Frame", {
+			Name = "Header", BackgroundColor3 = if th.name == "glass" then th.field elseif th.name == "cartoon-outline" then th.plate else th.field,
+			BackgroundTransparency = if th.name == "glass" then 0.55 elseif th.name == "cartoon-outline" then 0.55 else 0.35,
+			BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 32), LayoutOrder = o,
+		}, scroll)
+		corner(strip, math.max(th.radius - 2, 4))
+		local bar = make("Frame", {
+			Name = "Bar", BackgroundColor3 = if th.name == "cartoon-outline" then th.strokeColor else th.accent, BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.fromOffset(4, 16),
+		}, strip)
+		corner(bar, 2)
+		label(ui, strip, string.upper(text), {
+			Position = UDim2.fromOffset(20, 0), Size = UDim2.new(1, -20, 1, 0), FontFace = th.fontBold, TextSize = th.sizeSmall,
+			TextColor3 = if th.name == "cartoon-outline" then th.ink elseif th.name == "glass" then th.fieldText else th.text,
+		})
 	end
 	local widgets: { [string]: any } = {}
 	header("Sound and feel")
@@ -1702,10 +1856,11 @@ SCREENS.settings = function(ui, stage, data, handle)
 			end, name = "Slider_" .. s.id,
 		})
 	end
-	local actions = make("Frame", { Name = "Actions", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), LayoutOrder = nextOrder() }, scroll)
-	list(actions, false, 10)
+	-- footer pinned under the scrolling rows: Reset and Done never scroll away
+	local actions = make("Frame", { Name = "Actions", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, -12, 0, MIN_TOUCH + 4 + 3) }, win.Body)
+	list(actions, false, 8)
 	ui:Button(actions, {
-		text = "Reset", variant = "danger", icon = "arrow-left", size = UDim2.new(0.4, -5, 1, 0), name = "Reset",
+		text = "Reset", variant = "danger", icon = "arrow-left", size = UDim2.new(0.4, -4, 1, 0), name = "Reset",
 		onClick = function()
 			ui:ConfirmDialog(stage, {
 				title = "Reset settings", message = "Put every option back to its default value?", danger = true, confirmText = "Reset",
@@ -1716,7 +1871,7 @@ SCREENS.settings = function(ui, stage, data, handle)
 			})
 		end,
 	})
-	ui:Button(actions, { text = "Done", icon = "check", size = UDim2.new(0.6, -5, 1, 0), layoutOrder = 2, name = "Done", onClick = data.onClose or function() handle.Destroy() end })
+	ui:Button(actions, { text = "Done", icon = "check", size = UDim2.new(0.6, -4, 1, 0), layoutOrder = 2, name = "Done", onClick = data.onClose or function() handle.Destroy() end })
 	handle.Widgets = widgets
 	widgets.Window = win
 end
@@ -1728,7 +1883,7 @@ SCREENS.hud = function(ui, stage, data, handle)
 	local frame: any = make("Frame", { Name = "Hud", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, stage)
 	pad(frame, 12, 12, 12, 12)
 	-- top left: level + bars
-	local tl = make("Frame", { Name = "Vitals", BackgroundColor3 = th.panel, BackgroundTransparency = math.max(th.panelTransparency, 0.15), BorderSizePixel = 0, Size = UDim2.new(0, 280, 0, 86) }, frame)
+	local tl = make("Frame", { Name = "Vitals", BackgroundColor3 = th.panel, BackgroundTransparency = math.max(th.panelTransparency, 0.15), BorderSizePixel = 0, Size = UDim2.new(0.6, 0, 0, 86) }, frame)
 	make("UISizeConstraint", { MaxSize = Vector2.new(280, 86) }, tl)
 	skin(ui, tl, { radius = th.panelRadius, stroke = th.panelStroke, strokeTh = th.strokeThickness, strokeTr = th.strokeTransparency, glow = true })
 	pad(tl, 10, 10, 12, 10)
