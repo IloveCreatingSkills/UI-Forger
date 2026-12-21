@@ -22,7 +22,7 @@ Forgiving input for small models: theme, screen and key names work in any case a
 
 ## Screens and data (all optional, defaults included)
 - `inventory`: `items` (ItemData list), `tabs`, `title`, `actionText`, `onEquip(item, equipped)`, `onDrop(item)`, `onClose`. Wide: grid left, detail right. Narrow: grid above, detail below.
-- `shop`: `items` (ItemData with `price`, `category`, `owned`, `badge`), `coins`, `currency` (icon name), `tabs`, `onBuy(item)` (return false to cancel). Buy opens a ConfirmDialog.
+- `shop`: `items` (ItemData with `price`, `category`, `owned`, `badge`), `coins`, `currency` (icon name), `tabs`, `progress` (a bar under the cards: 0.4, or `{label, value, max}`; none when left out), `onBuy(item)` (return false to cancel). Buy opens a ConfirmDialog.
 - `settings`: `toggles` (`{id,label,value}`), `sliders` (`{id,label,min,max,value,step}`), `onChange(id,value)`. Reset opens a danger dialog.
 - `hud`: `health`, `maxHealth`, `energy`, `maxEnergy`, `level`, `coins`, `hotbar` (5 ItemData), `onMenu(name)`. On short screens the menu buttons form a row under the coins; on a touch screen held upright the hotbar sits above the jump button.
 - `confirm`: `title`, `message`, `confirmText`, `cancelText`, `danger`, `onConfirm`, `onCancel`.

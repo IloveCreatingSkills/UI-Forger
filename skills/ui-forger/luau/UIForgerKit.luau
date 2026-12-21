@@ -2133,7 +2133,7 @@ end
 ----------------------------------------------------------------------
 
 local SCREEN_KEYS: { [string]: { string } } = {
-	shop = { "title", "coins", "currency", "items", "tabs", "onBuy", "onClose" },
+	shop = { "title", "coins", "currency", "items", "tabs", "progress", "onBuy", "onClose" },
 	inventory = { "title", "items", "tabs", "actionText", "onEquip", "onDrop", "onClose" },
 	settings = { "title", "toggles", "sliders", "onChange", "onClose" },
 	hud = { "health", "maxHealth", "energy", "maxEnergy", "level", "coins", "currency", "hotbar", "onMenu" },
@@ -2145,6 +2145,7 @@ local SCREEN_KEYS: { [string]: { string } } = {
 Kit.screenKeys = SCREEN_KEYS
 
 local DATA_ALIASES: { [string]: string } = {
+	progressbar = "progress", tierprogress = "progress", tier = "progress",
 	products = "items", goods = "items", offers = "items", catalog = "items", catalogue = "items", stock = "items",
 	list = "items", entries = "items", pets = "items", weapons = "items", tools = "items",
 	money = "coins", cash = "coins", gold = "coins", gems = "coins", gem = "coins", balance = "coins", wallet = "coins", points = "coins",
@@ -2746,6 +2747,19 @@ SCREENS.shop = function(ui, stage, data, handle)
 		Size = UDim2.new(1, 0, 1, -top), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent, ElasticBehavior = Enum.ElasticBehavior.Never,
 	}, body)
+	-- Optional bar under the cards: progress = 0.4, or { label = "Tier", value = 2, max = 5 }.
+	local pr: any = data.progress
+	if pr ~= nil then
+		local t: any = if type(pr) == "table" then pr else {}
+		local value = tonumber(if type(pr) == "table" then t.value or t.current or t.have else pr) or 0
+		local max = tonumber(t.max or t.goal or t.total) or (if value > 1 then 100 else 1)
+		local frac = math.clamp(value / math.max(max, 1e-6), 0, 1)
+		local amount = if max == 1 or max == 100 then `{math.floor(frac * 100 + 0.5)}%` else `{commas(value)} / {commas(max)}`
+		local name = t.label or t.text or t.name
+		local bar = ui:ProgressBar(body, { value = frac, height = 24, name = "ShopProgress", text = if name then `{name}  {amount}` else amount, size = UDim2.new(1, -12, 0, 24) })
+		bar.Root.Position = UDim2.new(0, 6, 1, -24)
+		scroll.Size = UDim2.new(1, 0, 1, -top - 32)
+	end
 	pad(scroll, 6, 6, 6, 6)
 	local grid: any = make("UIGridLayout", {
 		CellPadding = UDim2.fromOffset(10, 10), CellSize = UDim2.fromOffset(150, 216), SortOrder = Enum.SortOrder.LayoutOrder,
@@ -3606,7 +3620,7 @@ function Kit.demo(screen: string, theme: string?): Handle
 end
 
 local EXAMPLES: { [string]: string } = {
-	shop = 'coins = 2500, items = { { name = "Speed Boots", price = 400, rarity = "rare", category = "Gear" } }, onBuy = function(item) return true end',
+	shop = 'coins = 2500, items = { { name = "Speed Boots", price = 400, rarity = "rare", category = "Gear" } }, progress = { label = "Tier", value = 2, max = 5 }, onBuy = function(item) return true end',
 	inventory = 'items = { { name = "Fire Sword", rarity = "epic", category = "Weapons", equipped = true }, { name = "Health Potion", count = 5 } }, onEquip = function(item, on) end',
 	settings = 'toggles = { { id = "music", label = "Music", value = true } }, sliders = { { id = "volume", label = "Volume", min = 0, max = 100, value = 70 } }, onChange = function(id, value) end',
 	hud = 'health = 80, maxHealth = 100, energy = 40, maxEnergy = 100, level = 7, coins = 1250, hotbar = { "Sword", "Bow", "Health Potion" }',

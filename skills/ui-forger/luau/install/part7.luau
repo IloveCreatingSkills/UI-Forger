@@ -2,6 +2,33 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). This is the last part.
 local PART, PARTS = 7, 7
 local CODE = [====[
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent,
+		ElasticBehavior = Enum.ElasticBehavior.Never, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+	}, body)
+	pad(scroll, 2, 2, 6, 6)
+	list(scroll, true, 8)
+	local shown = if tabs then tabs[1] else "All"
+	local buttons: { [string]: ButtonHandle } = {}
+	local narrow = false
+	local build: () -> ()
+	local function claim(q: { [string]: any })
+		if q.claimed or q.progress < q.goal then
+			return
+		end
+		q.claimed = true
+		if data.onClaim then
+			data.onClaim(q)
+		end
+		build()
+		burst(ui, scroll:FindFirstChild("Quest_" .. q.id))
+	end
+	build = function()
+		for _, c in scroll:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		table.clear(buttons)
 		local order = 0
 		local rightW = if narrow then 96 else 128
 		local wellW = if narrow then 44 else 56
@@ -334,7 +361,7 @@ function Kit.demo(screen: string, theme: string?): Handle
 end
 
 local EXAMPLES: { [string]: string } = {
-	shop = 'coins = 2500, items = { { name = "Speed Boots", price = 400, rarity = "rare", category = "Gear" } }, onBuy = function(item) return true end',
+	shop = 'coins = 2500, items = { { name = "Speed Boots", price = 400, rarity = "rare", category = "Gear" } }, progress = { label = "Tier", value = 2, max = 5 }, onBuy = function(item) return true end',
 	inventory = 'items = { { name = "Fire Sword", rarity = "epic", category = "Weapons", equipped = true }, { name = "Health Potion", count = 5 } }, onEquip = function(item, on) end',
 	settings = 'toggles = { { id = "music", label = "Music", value = true } }, sliders = { { id = "volume", label = "Volume", min = 0, max = 100, value = 70 } }, onChange = function(id, value) end',
 	hud = 'health = 80, maxHealth = 100, energy = 40, maxEnergy = 100, level = 7, coins = 1250, hotbar = { "Sword", "Bow", "Health Potion" }',
@@ -492,7 +519,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "16553:92165050", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "17251:1708545517", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")
@@ -500,7 +527,7 @@ if done ~= nil then
 	assert(done == PART - 1, "UIForgerKit: send install part " .. (done + 1) .. " first")
 	m.Source ..= CODE
 end
-assert(sig(m.Source) == "139483:1436474505", "UIForgerKit: the module does not match. Send part 1 again, then every part in order.")
+assert(sig(m.Source) == "140290:324216604", "UIForgerKit: the module does not match. Send part 1 again, then every part in order.")
 m:SetAttribute("UIForgerInstall", nil)
 local loaded, Kit = pcall(require, m)
 assert(loaded, "UIForgerKit did not load: " .. tostring(Kit))

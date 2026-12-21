@@ -370,7 +370,7 @@ end
 ----------------------------------------------------------------------
 
 local SCREEN_KEYS: { [string]: { string } } = {
-	shop = { "title", "coins", "currency", "items", "tabs", "onBuy", "onClose" },
+	shop = { "title", "coins", "currency", "items", "tabs", "progress", "onBuy", "onClose" },
 	inventory = { "title", "items", "tabs", "actionText", "onEquip", "onDrop", "onClose" },
 	settings = { "title", "toggles", "sliders", "onChange", "onClose" },
 	hud = { "health", "maxHealth", "energy", "maxEnergy", "level", "coins", "currency", "hotbar", "onMenu" },
@@ -382,6 +382,7 @@ local SCREEN_KEYS: { [string]: { string } } = {
 Kit.screenKeys = SCREEN_KEYS
 
 local DATA_ALIASES: { [string]: string } = {
+	progressbar = "progress", tierprogress = "progress", tier = "progress",
 	products = "items", goods = "items", offers = "items", catalog = "items", catalogue = "items", stock = "items",
 	list = "items", entries = "items", pets = "items", weapons = "items", tools = "items",
 	money = "coins", cash = "coins", gold = "coins", gems = "coins", gem = "coins", balance = "coins", wallet = "coins", points = "coins",
@@ -451,10 +452,6 @@ end
 
 local function normalizeStats(v: any): { { string } }?
 	if typeof(v) ~= "table" then
-		return nil
-	end
-	local out: { { string } } = {}
-	if #v > 0 then
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -468,7 +465,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20671:1807514575", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20701:80733284", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")

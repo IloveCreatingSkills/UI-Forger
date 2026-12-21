@@ -1,6 +1,6 @@
 --!strict
 -- UI Forger recipe: shop. A LocalScript for StarterPlayerScripts.
--- Needs the UIForgerKit ModuleScript in ReplicatedStorage (send luau/install/part1, part2, ... first).
+-- Needs the UIForgerKit ModuleScript in ReplicatedStorage (insert luau/UIForgerKit.rbxmx first).
 -- Change THEME and the data table to fit the game. Keep the rest as it is.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +15,8 @@ local shop = Kit.mount(Players.LocalPlayer:WaitForChild("PlayerGui"), {
 		title = "Shop",
 		coins = 2500, -- the player's money (read it from your own data)
 		currency = "coin", -- the icon next to prices: coin, gem, star ...
+		-- Bar under the cards (level, tier, collection ...). Remove the line for no bar.
+		progress = { label = "Shop level", value = 2, max = 5 },
 		-- name, price, rarity (common uncommon rare epic legendary mythic), category (one tab each).
 		-- Optional: icon (guessed from the name when left out), badge ("NEW", "HOT", "-20%"), owned, description.
 		items = {

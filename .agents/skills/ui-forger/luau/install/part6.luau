@@ -2,6 +2,18 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). Then send part 7.
 local PART, PARTS = 6, 7
 local CODE = [====[
+				local rline = make("Frame", { Name = "RarityLine", BackgroundColor3 = rc, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.new(1, -2 * th.radius, 0, 3), Active = false }, pic)
+				corner(rline, 2)
+				local iconPx = math.min(picH - 16, 68)
+				local ic = ui:Icon(pic, it.icon or "gift", { size = iconPx })
+				ic.AnchorPoint = Vector2.new(0.5, 0.5)
+				ic.Position = UDim2.fromScale(0.5, 0.52)
+				-- rarity chip (top left) and an optional ribbon such as "NEW" or "-20%" (top right corner)
+				local chip: any = make("Frame", {
+					Name = "Rarity", BackgroundColor3 = rc, BorderSizePixel = 0, Position = UDim2.fromOffset(6, 8),
+					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), ZIndex = 2, Active = false,
+				}, pic)
+				corner(chip, 8)
 				pad(chip, 6, 0, 6, 0)
 				label(ui, chip, string.upper(it.rarity or "common"), {
 					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), FontFace = th.fontBold, TextSize = 11,
@@ -426,33 +438,6 @@ SCREENS.quests = function(ui, stage, data, handle)
 	local top = if tabs then MIN_TOUCH + 8 else 0
 	local scroll: any = make("ScrollingFrame", {
 		Name = "QuestList", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 0, 1, -top),
-		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent,
-		ElasticBehavior = Enum.ElasticBehavior.Never, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
-	}, body)
-	pad(scroll, 2, 2, 6, 6)
-	list(scroll, true, 8)
-	local shown = if tabs then tabs[1] else "All"
-	local buttons: { [string]: ButtonHandle } = {}
-	local narrow = false
-	local build: () -> ()
-	local function claim(q: { [string]: any })
-		if q.claimed or q.progress < q.goal then
-			return
-		end
-		q.claimed = true
-		if data.onClaim then
-			data.onClaim(q)
-		end
-		build()
-		burst(ui, scroll:FindFirstChild("Quest_" .. q.id))
-	end
-	build = function()
-		for _, c in scroll:GetChildren() do
-			if c:IsA("GuiObject") then
-				c:Destroy()
-			end
-		end
-		table.clear(buttons)
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -466,7 +451,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20296:1038200481", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20291:134047653", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")

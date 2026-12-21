@@ -2,6 +2,10 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). Then send part 6.
 local PART, PARTS = 5, 7
 local CODE = [====[
+		return nil
+	end
+	local out: { { string } } = {}
+	if #v > 0 then
 		for _, s in v do
 			if typeof(s) == "table" then
 				table.insert(out, { tostring(s[1] or s.label or s.name or ""), tostring(s[2] or s.value or "") })
@@ -530,6 +534,19 @@ SCREENS.shop = function(ui, stage, data, handle)
 		Size = UDim2.new(1, 0, 1, -top), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent, ElasticBehavior = Enum.ElasticBehavior.Never,
 	}, body)
+	-- Optional bar under the cards: progress = 0.4, or { label = "Tier", value = 2, max = 5 }.
+	local pr: any = data.progress
+	if pr ~= nil then
+		local t: any = if type(pr) == "table" then pr else {}
+		local value = tonumber(if type(pr) == "table" then t.value or t.current or t.have else pr) or 0
+		local max = tonumber(t.max or t.goal or t.total) or (if value > 1 then 100 else 1)
+		local frac = math.clamp(value / math.max(max, 1e-6), 0, 1)
+		local amount = if max == 1 or max == 100 then `{math.floor(frac * 100 + 0.5)}%` else `{commas(value)} / {commas(max)}`
+		local name = t.label or t.text or t.name
+		local bar = ui:ProgressBar(body, { value = frac, height = 24, name = "ShopProgress", text = if name then `{name}  {amount}` else amount, size = UDim2.new(1, -12, 0, 24) })
+		bar.Root.Position = UDim2.new(0, 6, 1, -24)
+		scroll.Size = UDim2.new(1, 0, 1, -top - 32)
+	end
 	pad(scroll, 6, 6, 6, 6)
 	local grid: any = make("UIGridLayout", {
 		CellPadding = UDim2.fromOffset(10, 10), CellSize = UDim2.fromOffset(150, 216), SortOrder = Enum.SortOrder.LayoutOrder,
@@ -595,18 +612,6 @@ SCREENS.shop = function(ui, stage, data, handle)
 				local glowFill = make("Frame", { Name = "RarityGlow", BackgroundColor3 = rc, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Active = false }, pic)
 				corner(glowFill, th.radius)
 				make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.92), NumberSequenceKeypoint.new(1, 0.45) }) }, glowFill)
-				local rline = make("Frame", { Name = "RarityLine", BackgroundColor3 = rc, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.new(1, -2 * th.radius, 0, 3), Active = false }, pic)
-				corner(rline, 2)
-				local iconPx = math.min(picH - 16, 68)
-				local ic = ui:Icon(pic, it.icon or "gift", { size = iconPx })
-				ic.AnchorPoint = Vector2.new(0.5, 0.5)
-				ic.Position = UDim2.fromScale(0.5, 0.52)
-				-- rarity chip (top left) and an optional ribbon such as "NEW" or "-20%" (top right corner)
-				local chip: any = make("Frame", {
-					Name = "Rarity", BackgroundColor3 = rc, BorderSizePixel = 0, Position = UDim2.fromOffset(6, 8),
-					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), ZIndex = 2, Active = false,
-				}, pic)
-				corner(chip, 8)
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -620,7 +625,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20056:1599544166", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20140:1617580303", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")
