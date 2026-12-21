@@ -6,7 +6,6 @@
 
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-supported-D97757)
 ![Codex](https://img.shields.io/badge/Codex-untested-lightgrey)
-![Python](https://img.shields.io/badge/Python%203-forge%20mode%3A%20stdlib%20only-3776AB)
 
 **318 automated tests (295 for forge mode, 23 static checks for Route C; Python unittest, standard library only). Route C was checked by Studio screenshots, not unit tests; see [Limits](#-limits-and-honesty).**
 Run them: `python -m unittest discover -s tests/forge`
