@@ -20,7 +20,7 @@ MODULE = os.path.join(SKILL, "luau", "UIForgerKit.luau")
 DOC = os.path.join(SKILL, "references", "luau.md")
 
 THEMES = ["neon", "cartoon-outline", "glass", "flat-modern"]
-SCREENS = ["shop", "inventory", "settings", "hud", "confirm"]
+SCREENS = ["shop", "inventory", "settings", "hud", "confirm", "rewards", "quests", "pause"]
 COMPONENTS = ["Window", "Button", "IconButton", "SlotGrid", "TabBar", "ProgressBar", "Toggle",
               "Slider", "StatRow", "Divider", "Badge", "ConfirmDialog"]
 
@@ -122,9 +122,10 @@ class DocsMatchModule(unittest.TestCase):
             self.assertIn("UI.%s(" % comp, self.src, comp)
 
     def test_icons_named_in_doc_exist(self):
-        names = ("close plus minus check arrow-up arrow-down arrow-left arrow-right star heart shield coin gear "
-                 "lock bolt home cart gift info play warning blaster sword flask chip crystal battery armour").split()
-        self.assertEqual(len(names), 28)
+        block = self.src.split("Kit.iconNames = {", 1)[1].split("}", 1)[0]
+        names = re.findall(r'"([a-z-]+)"', block)
+        self.assertEqual(len(names), 55)
+        self.assertEqual(len(set(names)), 55)
         for n in names:
             self.assertIn(n, self.doc, n)
             self.assertRegex(self.src, r'(?m)^\t(\["%s"\]|%s) = function' % (n, n), n)
@@ -146,7 +147,7 @@ class SkillFiles(unittest.TestCase):
             text = read(os.path.join(base, "SKILL.md"))
             self.assertIn("Route C", text)
             self.assertIn("luau/UIForgerKit.luau", text)
-            self.assertIn("Version: 0.4.0", text)
+            self.assertIn("Version: 0.5.0", text)
             self.assertLess(text.index("## C. Route C"), text.index("## 0. Ask once"))
             self.assertLessEqual(len(text.split("\n")), 150, base)
 
@@ -158,7 +159,7 @@ class SkillFiles(unittest.TestCase):
 
     def test_plugin_version(self):
         plugin = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
-        self.assertEqual(plugin["version"], "0.4.0")
+        self.assertEqual(plugin["version"], "0.5.0")
 
     def test_codex_copy_of_module_is_identical(self):
         self.assertEqual(read(MODULE), read(os.path.join(CODEX, "luau", "UIForgerKit.luau")))

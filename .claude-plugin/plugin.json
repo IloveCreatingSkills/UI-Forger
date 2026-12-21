@@ -1,7 +1,7 @@
 {
   "name": "ui-forger",
-  "version": "0.4.0",
-  "description": "Make game UI that looks hand-made. Default for Roblox: a Luau code kit (4 themes, 5 screens, 28 icons, no images). Also: an image mockup, or a PNG kit forged by code. Transparent PNG pieces, 9-slice margins, wired into Roblox, Unity, Godot, Unreal or the web. Free tools only.",
+  "version": "0.5.0",
+  "description": "Make game UI that looks hand-made. Default for Roblox: a Luau code kit (4 themes, 8 screens, 55 icons, no images). Also: an image mockup, or a PNG kit forged by code. Transparent PNG pieces, 9-slice margins, wired into Roblox, Unity, Godot, Unreal or the web. Free tools only.",
   "author": { "name": "IloveCreatingSkills" },
   "homepage": "https://github.com/IloveCreatingSkills/UI-Forger",
   "repository": "https://github.com/IloveCreatingSkills/UI-Forger",

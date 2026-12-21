@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.0 (Luau kit for one-prompt use by small models)
+
+- Install through the Studio MCP in 7 parts (`skills/ui-forger/luau/install/`, made by `scripts/make_luau_install.py`); each part checks itself, the last loads the module and runs `Kit.selfTest()`.
+- Forgiving names and data: theme, screen, data and item keys in any case with common words, items as plain names, prices as text, icons guessed from item names, one warning per unknown key. New `Kit.describe()` and `Kit.selfTest()`.
+- New screens: `rewards` (daily rewards), `quests` and `pause`. A recipe LocalScript for each of the 8 screens in `luau/examples/`.
+- 27 new icons (55 in all) and about 200 words that map to icons.
+- Look: a round icon badge before window titles, theme title fonts (FredokaOne, Michroma, BuilderSans), a soft `UIShadow` behind windows, rarity chips and NEW/HOT ribbons on shop cards, green Buy and Claim buttons, equipped badges, settings rows with icons, HUD bars with icons. Menus dim and blur the game and open with a short pop; `handle.Close()` closes with one.
+- Checked in Studio: install through the 7 parts, self-test 302 of 302, three screens looked at. Not blind-tested yet.
+
 ## v0.4.1 (Luau kit polish, version number unchanged)
 
 - Inventory: Equip/Drop pinned below a scrolling detail panel with a hairline divider, so nothing is cut on phones; larger item name, darker rarity-tinted icon well.

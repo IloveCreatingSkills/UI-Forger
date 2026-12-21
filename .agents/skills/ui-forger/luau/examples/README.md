@@ -1,5 +1,11 @@
-# Luau examples
+# Luau recipes
 
-Two tiny LocalScripts for `StarterPlayerScripts`. Both need `../UIForgerKit.luau` added as a ModuleScript named `UIForgerKit` in `ReplicatedStorage`.
+One LocalScript per screen, ready to copy into `StarterPlayer > StarterPlayerScripts`:
+`shop`, `inventory`, `settings`, `hud`, `confirm`, `rewards`, `quests`, `pause` (`<screen>.client.luau`).
+Each one mounts its screen with game-style example data. Change only the `THEME` line and the `data` table.
 
-Install through the Studio MCP: `multi_edit` with `file_path = "game.ReplicatedStorage.UIForgerKit"`, `className = "ModuleScript"`, first edit with an empty `old_string` and the file text as `new_string` (append the rest in more edits, the file is long). Create each example the same way with `className = "LocalScript"`. Details and the screenshot procedure: `references/luau.md`.
+They need the kit first: the ModuleScript `UIForgerKit` in `ReplicatedStorage`.
+- Studio MCP: send `../install/part1.luau`, `part2.luau`, ... in order, each as the code of one `execute_luau` call (`datamodel_type` "Edit"). The last part prints `UIForgerKit <version> OK`.
+- By hand: Insert > ModuleScript in ReplicatedStorage, name it `UIForgerKit`, paste `../UIForgerKit.luau`.
+
+Create a recipe through the Studio MCP with `multi_edit`: `file_path` "game.StarterPlayer.StarterPlayerScripts.ShopUI", `className` "LocalScript", one edit with an empty `old_string` and the file text as `new_string`. Details and the screenshot steps: `references/luau.md`.

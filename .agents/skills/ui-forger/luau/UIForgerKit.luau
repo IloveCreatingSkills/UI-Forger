@@ -1,6 +1,6 @@
 --!strict
 --[[
-	UIForgerKit 0.4.0 (UI Forger, Route C: Luau UI, no images)
+	UIForgerKit 0.5.0 (UI Forger, Route C: Luau UI, no images)
 
 	One ModuleScript. Put it anywhere a LocalScript can require it.
 	Everything is built from Frames, UICorner, UIStroke, UIGradient and
@@ -8,11 +8,16 @@
 
 		local Kit = require(path.to.UIForgerKit)
 		local handle = Kit.mount(playerGui, { theme = "neon", screen = "inventory" })
-		-- later: handle.Destroy()
+		-- later: handle.Close() (short animation) or handle.Destroy()
 		Kit.demo("shop", "glass")   -- zero data, mounts into the local PlayerGui
+		Kit.describe()              -- prints themes, screens, data keys and icon names
+
+	Names are forgiving: "Cartoon", "flat", "sci-fi", "store" and "backpack"
+	all work. Items can be plain strings, prices can be text ("1.2k"), a
+	missing icon is guessed from the item name, unknown keys get a warning.
 
 	Themes:  neon, cartoon-outline, glass, flat-modern
-	Screens: shop, inventory, settings, hud, confirm
+	Screens: shop, inventory, settings, hud, confirm, rewards, quests, pause
 	Parts:   Kit.new(theme) gives Window, Button, IconButton, SlotGrid,
 	         TabBar, ProgressBar, Toggle, Slider, StatRow, Divider, Badge,
 	         ConfirmDialog, Icon. ui:Destroy() cleans up everything.
@@ -21,9 +26,10 @@
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 
 local Kit = {}
-Kit.Version = "0.4.0"
+Kit.Version = "0.5.0"
 
 local MIN_TOUCH = 44 -- smallest tap target in pixels
 
@@ -73,6 +79,11 @@ export type Theme = {
 	fontBold: Font,
 	fontMedium: Font,
 	fontRegular: Font,
+	fontTitle: Font?, -- window titles (default fontBold)
+	titleColor: Color3?, -- window title colour (default text)
+	titleStroke: Color3?, -- outline around the title letters
+	titleUpper: boolean?,
+	soft: { color: Color3, transparency: number, blur: number, dy: number }?, -- UIShadow behind windows
 	sizeTitle: number,
 	sizeBody: number,
 	sizeSmall: number,
@@ -89,11 +100,20 @@ local RARITY: { [string]: Color3 } = {
 	rare = hex("#38bdf8"),
 	epic = hex("#c084fc"),
 	legendary = hex("#fbbf24"),
+	mythic = hex("#ff5fa2"),
 }
 
 local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
 local function gotham(weight: Enum.FontWeight): Font
 	return Font.new(GOTHAM, weight, Enum.FontStyle.Normal)
+end
+
+-- A font that ships with Roblox, by its Enum.Font name; the fallback if it is missing.
+local function enumFont(name: string, fallback: Font): Font
+	local ok, f = pcall(function()
+		return Font.fromEnum((Enum.Font :: any)[name])
+	end)
+	return if ok and typeof(f) == "Font" then f else fallback
 end
 
 local themes: { [string]: Theme } = {
@@ -116,9 +136,11 @@ local themes: { [string]: Theme } = {
 		radius = 6, panelRadius = 10,
 		glow = { color = hex("#22e6ff"), transparency = 0.72, thickness = 5 },
 		shadow = nil,
+		soft = { color = hex("#22e6ff"), transparency = 0.72, blur = 26, dy = 0 },
 		shine = { transparency = 0.88, height = 1 },
 		fontBold = gotham(Enum.FontWeight.Bold), fontMedium = gotham(Enum.FontWeight.Medium),
 		fontRegular = gotham(Enum.FontWeight.Regular),
+		fontTitle = enumFont("Michroma", gotham(Enum.FontWeight.Bold)), titleUpper = true,
 		sizeTitle = 20, sizeBody = 16, sizeSmall = 14,
 		rarity = RARITY,
 	},
@@ -141,10 +163,12 @@ local themes: { [string]: Theme } = {
 		radius = 12, panelRadius = 16,
 		glow = nil,
 		shadow = { dx = 0, dy = 4, color = hex("#3b2314"), transparency = 0.45 },
+		soft = { color = hex("#3b2314"), transparency = 0.78, blur = 18, dy = 8 },
 		shine = { transparency = 0.45, height = 3 },
-		fontBold = gotham(Enum.FontWeight.Heavy), fontMedium = gotham(Enum.FontWeight.Bold),
+		fontBold = enumFont("FredokaOne", gotham(Enum.FontWeight.Heavy)), fontMedium = gotham(Enum.FontWeight.Bold),
 		fontRegular = gotham(Enum.FontWeight.Medium),
-		sizeTitle = 22, sizeBody = 17, sizeSmall = 14,
+		titleColor = hex("#ffffff"), titleStroke = hex("#3b2314"),
+		sizeTitle = 24, sizeBody = 17, sizeSmall = 14,
 		rarity = RARITY,
 	},
 	["glass"] = {
@@ -166,7 +190,9 @@ local themes: { [string]: Theme } = {
 		radius = 10, panelRadius = 16,
 		glow = nil,
 		shadow = { dx = 0, dy = 4, color = hex("#000000"), transparency = 0.82 },
+		soft = { color = hex("#0b1228"), transparency = 0.72, blur = 30, dy = 10 },
 		shine = { transparency = 0.55, height = 1 },
+		fontTitle = gotham(Enum.FontWeight.Bold),
 		fontBold = gotham(Enum.FontWeight.SemiBold), fontMedium = gotham(Enum.FontWeight.Medium),
 		fontRegular = gotham(Enum.FontWeight.Regular),
 		sizeTitle = 20, sizeBody = 16, sizeSmall = 14,
@@ -191,21 +217,64 @@ local themes: { [string]: Theme } = {
 		radius = 8, panelRadius = 12,
 		glow = nil,
 		shadow = { dx = 0, dy = 3, color = hex("#000000"), transparency = 0.6 },
+		soft = { color = hex("#000000"), transparency = 0.6, blur = 28, dy = 12 },
 		shine = { transparency = 0.82, height = 1 },
-		fontBold = gotham(Enum.FontWeight.SemiBold), fontMedium = gotham(Enum.FontWeight.Medium),
-		fontRegular = gotham(Enum.FontWeight.Regular),
+		fontBold = enumFont("BuilderSansBold", gotham(Enum.FontWeight.SemiBold)),
+		fontMedium = enumFont("BuilderSansMedium", gotham(Enum.FontWeight.Medium)),
+		fontRegular = enumFont("BuilderSans", gotham(Enum.FontWeight.Regular)),
+		fontTitle = enumFont("BuilderSansExtraBold", gotham(Enum.FontWeight.Bold)),
 		sizeTitle = 20, sizeBody = 16, sizeSmall = 14,
 		rarity = RARITY,
 	},
 }
 Kit.themes = themes
 Kit.themeNames = { "neon", "cartoon-outline", "glass", "flat-modern" }
-Kit.screens = { "shop", "inventory", "settings", "hud", "confirm" }
+Kit.screens = { "shop", "inventory", "settings", "hud", "confirm", "rewards", "quests", "pause" }
 Kit.iconNames = {
 	"close", "plus", "minus", "check", "arrow-up", "arrow-down", "arrow-left", "arrow-right",
 	"star", "heart", "shield", "coin", "gear", "lock", "bolt", "home", "cart", "gift", "info", "play",
 	"blaster", "sword", "flask", "chip", "crystal", "battery", "armour", "warning",
+	"pickaxe", "key", "chest", "potion", "potion-blue", "potion-green", "potion-purple", "boots", "crown",
+	"rocket", "magnet", "trophy", "pin", "backpack", "pause", "exit", "question", "clock", "scroll",
+	"egg", "paw", "flame", "skull", "hammer", "wrench", "music", "sound",
 }
+
+-- Forgiving names: case, spaces, "-" and "_" do not matter, and common
+-- words map to a theme or a screen ("cartoon", "flat", "sci-fi", "store").
+local function squash(s: string): string
+	return (string.gsub(string.lower(s), "[^%w]", ""))
+end
+
+local THEME_ALIASES: { [string]: string } = {
+	neon = "neon", scifi = "neon", cyber = "neon", cyberpunk = "neon", futuristic = "neon", future = "neon",
+	space = "neon", tech = "neon", dark = "neon", glow = "neon", shooter = "neon",
+	cartoon = "cartoon-outline", cartoonoutline = "cartoon-outline", cartoony = "cartoon-outline", toon = "cartoon-outline",
+	outline = "cartoon-outline", kids = "cartoon-outline", simulator = "cartoon-outline", fun = "cartoon-outline",
+	bright = "cartoon-outline", playful = "cartoon-outline", comic = "cartoon-outline", tycoon = "cartoon-outline", obby = "cartoon-outline",
+	glass = "glass", glassy = "glass", frosted = "glass", frost = "glass", ios = "glass", translucent = "glass",
+	flat = "flat-modern", flatmodern = "flat-modern", modern = "flat-modern", minimal = "flat-modern",
+	clean = "flat-modern", simple = "flat-modern", default = "flat-modern", slate = "flat-modern",
+}
+local SCREEN_ALIASES: { [string]: string } = {
+	shop = "shop", store = "shop", market = "shop", marketplace = "shop", buy = "shop", shopping = "shop", itemshop = "shop",
+	inventory = "inventory", inv = "inventory", backpack = "inventory", bag = "inventory", items = "inventory", storage = "inventory",
+	settings = "settings", setting = "settings", options = "settings", option = "settings", preferences = "settings", config = "settings",
+	hud = "hud", overlay = "hud", ingame = "hud", gameplay = "hud", stats = "hud",
+	confirm = "confirm", dialog = "confirm", confirmation = "confirm", popup = "confirm", prompt = "confirm", modal = "confirm",
+	rewards = "rewards", reward = "rewards", daily = "rewards", dailyrewards = "rewards", dailyreward = "rewards", login = "rewards", calendar = "rewards",
+	quests = "quests", quest = "quests", missions = "quests", mission = "quests", tasks = "quests", challenges = "quests", achievements = "quests",
+	pause = "pause", pausemenu = "pause", menu = "pause", gamemenu = "pause", escmenu = "pause",
+}
+Kit.themeAliases = THEME_ALIASES
+Kit.screenAliases = SCREEN_ALIASES
+
+local function resolveName(kind: string, value: any, aliases: { [string]: string }, valid: { string }): string
+	local found = if typeof(value) == "string" then aliases[squash(value)] else nil
+	if not found then
+		error(`UIForgerKit: unknown {kind} "{tostring(value)}". Use one of: {table.concat(valid, ", ")}`, 3)
+	end
+	return found
+end
 
 ----------------------------------------------------------------------
 -- Small helpers
@@ -265,6 +334,48 @@ local function tween(inst: Instance, props: { [string]: any }, info: TweenInfo?)
 	TweenService:Create(inst, info or TWEEN, props):Play()
 end
 
+-- One warning per problem, so a weak data table does not flood the output.
+local warned: { [string]: boolean } = {}
+local quiet = false
+local function warnOnce(key: string, msg: string)
+	if quiet or warned[key] then
+		return
+	end
+	warned[key] = true
+	warn("UIForgerKit: " .. msg)
+end
+
+-- "1,250", "1.2k", "$300" and "Free" become numbers; nil when there is none.
+local function toNumber(v: any): number?
+	if typeof(v) == "number" then
+		return v
+	elseif typeof(v) ~= "string" then
+		return nil
+	end
+	local s = string.lower(v)
+	if string.find(s, "free", 1, true) then
+		return 0
+	end
+	s = string.gsub(s, "[,%s_]", "")
+	local digits, suffix = string.match(s, "(%-?%d+%.?%d*)([kmb]?)")
+	local n = tonumber(digits)
+	if not n then
+		return nil
+	end
+	return n * (if suffix == "k" then 1e3 elseif suffix == "m" then 1e6 elseif suffix == "b" then 1e9 else 1)
+end
+
+-- 1250 -> "1,250"
+local function commas(n: number): string
+	local s = string.format("%d", math.floor(math.abs(n) + 0.5))
+	local out = string.reverse((string.gsub(string.reverse(s), "(%d%d%d)", "%1,")))
+	if string.sub(out, 1, 1) == "," then
+		out = string.sub(out, 2)
+	end
+	return if n < 0 then "-" .. out else out
+end
+Kit.formatNumber = commas
+
 ----------------------------------------------------------------------
 -- Maid: collects connections and instances so Destroy cleans everything
 ----------------------------------------------------------------------
@@ -317,6 +428,9 @@ local OUTLINE_FRAC = 0.05
 local OUTLINED: { [string]: boolean } = {
 	blaster = true, sword = true, flask = true, chip = true, crystal = true, battery = true, armour = true,
 	shield = true, heart = true, star = true, coin = true, bolt = true, gift = true, warning = true,
+	pickaxe = true, key = true, chest = true, potion = true, ["potion-blue"] = true, ["potion-green"] = true,
+	["potion-purple"] = true, boots = true, crown = true, rocket = true, magnet = true, trophy = true, pin = true,
+	backpack = true, egg = true, paw = true, flame = true, skull = true, hammer = true, wrench = true, scroll = true,
 }
 
 local function ibox(ic: IconCtx, x: number, y: number, w: number, h: number, color: Color3, round: number?, rot: number?, alpha: number?): any
@@ -423,6 +537,18 @@ local function arrow(ic: IconCtx, k: number)
 end
 
 local STEEL, STEEL_DARK = hex("#b6c4d4"), hex("#6b7c93")
+local WOOD, WOOD_DARK = hex("#b9773f"), hex("#7a4a22")
+local GOLD, GOLD_DARK = hex("#ffd34d"), hex("#e0a526")
+local WHITE = Color3.new(1, 1, 1)
+
+-- corked bottle, liquid colour per variant
+local function potion(ic: IconCtx, liquid: Color3)
+	ibox(ic, 0.4, 0.07, 0.2, 0.12, hex("#a86b3c"), 0.3)
+	ibox(ic, 0.42, 0.17, 0.16, 0.14, hex("#dff1f8"), 0.2, 0, 0.1)
+	ibox(ic, 0.23, 0.28, 0.54, 0.62, hex("#dff1f8"), 0.32, 0, 0.1)
+	ibox(ic, 0.27, 0.45, 0.46, 0.41, liquid, 0.3)
+	ibox(ic, 0.31, 0.35, 0.07, 0.42, WHITE, 0.5, 0, 0.45)
+end
 local ICONS: { [string]: (IconCtx) -> () } = {
 	close = function(ic)
 		iline(ic, 0.27, 0.27, 0.73, 0.73, 0.13, ic.color)
@@ -602,12 +728,347 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		iline(ic, 0.5, 0.3, 0.5, 0.58, 0.05, Color3.new(1, 1, 1), 0.35)
 		icircle(ic, 0.5, 0.44, 0.13, ic.accent)
 	end,
+	pickaxe = function(ic)
+		iline(ic, 0.2, 0.84, 0.62, 0.4, 0.11, WOOD)
+		iline(ic, 0.62, 0.34, 0.33, 0.16, 0.12, STEEL)
+		iline(ic, 0.62, 0.34, 0.86, 0.64, 0.12, STEEL)
+		icircle(ic, 0.62, 0.36, 0.17, STEEL_DARK)
+		iline(ic, 0.56, 0.28, 0.38, 0.18, 0.035, WHITE, 0.3)
+	end,
+	key = function(ic)
+		iring(ic, 0.1, 0.1, 0.42, 0.42, 0.11, GOLD, 0.5)
+		iline(ic, 0.44, 0.44, 0.84, 0.84, 0.11, GOLD)
+		iline(ic, 0.64, 0.64, 0.76, 0.52, 0.1, GOLD)
+		iline(ic, 0.76, 0.76, 0.88, 0.64, 0.1, GOLD)
+		icircle(ic, 0.22, 0.22, 0.08, WHITE, 0.4)
+	end,
+	chest = function(ic)
+		ibox(ic, 0.12, 0.42, 0.76, 0.44, WOOD, 0.12)
+		ibox(ic, 0.12, 0.18, 0.76, 0.32, hex("#cf8c4c"), 0.4)
+		ibox(ic, 0.12, 0.44, 0.76, 0.06, WOOD_DARK)
+		ibox(ic, 0.25, 0.18, 0.07, 0.68, GOLD_DARK)
+		ibox(ic, 0.68, 0.18, 0.07, 0.68, GOLD_DARK)
+		ibox(ic, 0.41, 0.38, 0.18, 0.22, GOLD, 0.25)
+		ibox(ic, 0.48, 0.45, 0.04, 0.09, ic.ink, 0.5)
+	end,
+	potion = function(ic) potion(ic, hex("#ff4d6d")) end,
+	["potion-blue"] = function(ic) potion(ic, hex("#4d9bff")) end,
+	["potion-green"] = function(ic) potion(ic, hex("#3ddc84")) end,
+	["potion-purple"] = function(ic) potion(ic, hex("#b46cff")) end,
+	boots = function(ic)
+		local c = hex("#ef6a3a")
+		iline(ic, 0.06, 0.42, 0.2, 0.42, 0.05, ic.accent)
+		iline(ic, 0.04, 0.56, 0.2, 0.56, 0.05, ic.accent)
+		ibox(ic, 0.3, 0.12, 0.3, 0.52, c, 0.18)
+		ibox(ic, 0.3, 0.48, 0.58, 0.3, c, 0.45)
+		ibox(ic, 0.27, 0.74, 0.64, 0.1, hex("#5a3220"), 0.5)
+		ibox(ic, 0.28, 0.1, 0.34, 0.1, WHITE, 0.4)
+	end,
+	crown = function(ic)
+		ibox(ic, 0.15, 0.42, 0.7, 0.34, GOLD, 0.1)
+		iline(ic, 0.21, 0.5, 0.17, 0.25, 0.15, GOLD)
+		iline(ic, 0.5, 0.5, 0.5, 0.17, 0.15, GOLD)
+		iline(ic, 0.79, 0.5, 0.83, 0.25, 0.15, GOLD)
+		icircle(ic, 0.17, 0.22, 0.13, hex("#fff3c4"))
+		icircle(ic, 0.5, 0.14, 0.14, hex("#fff3c4"))
+		icircle(ic, 0.83, 0.22, 0.13, hex("#fff3c4"))
+		ibox(ic, 0.15, 0.66, 0.7, 0.1, GOLD_DARK, 0.2)
+		icircle(ic, 0.5, 0.54, 0.13, hex("#ff4d6d"))
+	end,
+	rocket = function(ic)
+		local red = hex("#ff4d6d")
+		icircle(ic, 0.24, 0.76, 0.22, hex("#ffb020"))
+		icircle(ic, 0.23, 0.77, 0.11, hex("#fff1a8"))
+		iline(ic, 0.22, 0.6, 0.38, 0.55, 0.12, red)
+		iline(ic, 0.4, 0.78, 0.45, 0.62, 0.12, red)
+		iline(ic, 0.34, 0.66, 0.7, 0.3, 0.28, hex("#e8eef6"))
+		icircle(ic, 0.74, 0.26, 0.16, red)
+		icircle(ic, 0.56, 0.44, 0.15, ic.accent)
+	end,
+	magnet = function(ic)
+		local red = hex("#ef4444")
+		local px, py = 0.26, 0.52
+		for i = 1, 6 do
+			local a = math.rad(180 - 30 * i)
+			local x, y = 0.5 + 0.24 * math.cos(a), 0.52 + 0.24 * math.sin(a)
+			iline(ic, px, py, x, y, 0.2, red)
+			px, py = x, y
+		end
+		iline(ic, 0.26, 0.26, 0.26, 0.52, 0.2, red)
+		iline(ic, 0.74, 0.26, 0.74, 0.52, 0.2, red)
+		ibox(ic, 0.16, 0.12, 0.2, 0.16, STEEL, 0.2)
+		ibox(ic, 0.64, 0.12, 0.2, 0.16, STEEL, 0.2)
+	end,
+	trophy = function(ic)
+		iring(ic, 0.06, 0.2, 0.28, 0.28, 0.07, GOLD_DARK, 0.5)
+		iring(ic, 0.66, 0.2, 0.28, 0.28, 0.07, GOLD_DARK, 0.5)
+		ibox(ic, 0.22, 0.12, 0.56, 0.3, GOLD, 0.12)
+		icircle(ic, 0.5, 0.4, 0.56, GOLD)
+		ibox(ic, 0.44, 0.62, 0.12, 0.14, GOLD_DARK)
+		ibox(ic, 0.28, 0.74, 0.44, 0.13, GOLD, 0.3)
+		ibox(ic, 0.31, 0.17, 0.09, 0.3, WHITE, 0.5, 0, 0.5)
+	end,
+	pin = function(ic)
+		local red = hex("#ff4d6d")
+		iline(ic, 0.5, 0.86, 0.35, 0.56, 0.16, red)
+		iline(ic, 0.5, 0.86, 0.65, 0.56, 0.16, red)
+		iline(ic, 0.5, 0.86, 0.5, 0.5, 0.2, red)
+		icircle(ic, 0.5, 0.38, 0.58, red)
+		icircle(ic, 0.5, 0.38, 0.24, WHITE)
+	end,
+	backpack = function(ic)
+		local body, dark = hex("#e8873a"), hex("#b65f1c")
+		iring(ic, 0.36, 0.05, 0.28, 0.22, 0.06, dark, 0.5)
+		ibox(ic, 0.2, 0.16, 0.6, 0.72, body, 0.28)
+		ibox(ic, 0.2, 0.16, 0.6, 0.3, hex("#f29b52"), 0.45)
+		ibox(ic, 0.3, 0.54, 0.4, 0.26, dark, 0.25)
+		ibox(ic, 0.45, 0.4, 0.1, 0.12, GOLD, 0.3)
+	end,
+	pause = function(ic)
+		ibox(ic, 0.25, 0.18, 0.17, 0.64, ic.color, 0.3)
+		ibox(ic, 0.58, 0.18, 0.17, 0.64, ic.color, 0.3)
+	end,
+	exit = function(ic)
+		iline(ic, 0.5, 0.16, 0.2, 0.16, 0.1, ic.color)
+		iline(ic, 0.2, 0.16, 0.2, 0.84, 0.1, ic.color)
+		iline(ic, 0.2, 0.84, 0.5, 0.84, 0.1, ic.color)
+		iline(ic, 0.4, 0.5, 0.86, 0.5, 0.11, ic.color)
+		iline(ic, 0.86, 0.5, 0.67, 0.31, 0.11, ic.color)
+		iline(ic, 0.86, 0.5, 0.67, 0.69, 0.11, ic.color)
+	end,
+	question = function(ic)
+		icircle(ic, 0.5, 0.5, 0.86, ic.color)
+		local px, py = 0.5 + 0.14 * math.cos(math.rad(200)), 0.4 + 0.14 * math.sin(math.rad(200))
+		for i = 1, 5 do
+			local a = math.rad(200 + 38 * i)
+			local x, y = 0.5 + 0.14 * math.cos(a), 0.4 + 0.14 * math.sin(a)
+			iline(ic, px, py, x, y, 0.09, ic.ink)
+			px, py = x, y
+		end
+		iline(ic, px, py, 0.5, 0.6, 0.09, ic.ink)
+		icircle(ic, 0.5, 0.73, 0.1, ic.ink)
+	end,
+	clock = function(ic)
+		iring(ic, 0.1, 0.1, 0.8, 0.8, 0.1, ic.color, 0.5)
+		iline(ic, 0.5, 0.5, 0.5, 0.27, 0.09, ic.color)
+		iline(ic, 0.5, 0.5, 0.67, 0.6, 0.09, ic.color)
+		icircle(ic, 0.5, 0.5, 0.13, ic.color)
+	end,
+	scroll = function(ic)
+		ibox(ic, 0.2, 0.16, 0.6, 0.66, hex("#f6e3b4"), 0.06)
+		ibox(ic, 0.12, 0.1, 0.76, 0.14, hex("#d8b273"), 0.5)
+		ibox(ic, 0.12, 0.76, 0.76, 0.14, hex("#d8b273"), 0.5)
+		for i = 0, 2 do
+			ibox(ic, 0.3, 0.33 + i * 0.13, if i == 2 then 0.26 else 0.4, 0.05, hex("#a8834f"), 0.5)
+		end
+	end,
+	egg = function(ic)
+		local shell = hex("#fff1d6")
+		icircle(ic, 0.5, 0.6, 0.64, shell)
+		icircle(ic, 0.5, 0.38, 0.5, shell)
+		ibox(ic, 0.25, 0.38, 0.5, 0.22, shell)
+		icircle(ic, 0.38, 0.5, 0.12, ic.accent)
+		icircle(ic, 0.62, 0.66, 0.14, ic.accent)
+		icircle(ic, 0.5, 0.26, 0.09, ic.accent)
+		icircle(ic, 0.36, 0.34, 0.08, WHITE, 0.2)
+	end,
+	paw = function(ic)
+		local c = hex("#e8956b")
+		ibox(ic, 0.27, 0.48, 0.46, 0.38, c, 0.5)
+		icircle(ic, 0.19, 0.42, 0.19, c)
+		icircle(ic, 0.37, 0.23, 0.19, c)
+		icircle(ic, 0.63, 0.23, 0.19, c)
+		icircle(ic, 0.81, 0.42, 0.19, c)
+	end,
+	flame = function(ic)
+		local o, y = hex("#ff7a1a"), hex("#ffd23f")
+		icircle(ic, 0.5, 0.64, 0.6, o)
+		iline(ic, 0.52, 0.1, 0.3, 0.52, 0.2, o)
+		iline(ic, 0.52, 0.1, 0.7, 0.55, 0.16, o)
+		iline(ic, 0.52, 0.1, 0.5, 0.5, 0.24, o)
+		icircle(ic, 0.5, 0.7, 0.34, y)
+		iline(ic, 0.52, 0.42, 0.5, 0.66, 0.16, y)
+	end,
+	skull = function(ic)
+		local bone = hex("#eef2f7")
+		icircle(ic, 0.5, 0.42, 0.68, bone)
+		ibox(ic, 0.32, 0.56, 0.36, 0.3, bone, 0.25)
+		icircle(ic, 0.37, 0.46, 0.18, ic.ink)
+		icircle(ic, 0.63, 0.46, 0.18, ic.ink)
+		ibox(ic, 0.47, 0.58, 0.06, 0.08, ic.ink, 0.5)
+		for i = 0, 2 do
+			ibox(ic, 0.39 + i * 0.09, 0.74, 0.04, 0.1, ic.ink, 0.5)
+		end
+	end,
+	hammer = function(ic)
+		iline(ic, 0.22, 0.86, 0.6, 0.44, 0.11, WOOD)
+		ibox(ic, 0.36, 0.27, 0.52, 0.22, STEEL, 0.15, 45)
+		ibox(ic, 0.701, 0.411, 0.12, 0.22, STEEL_DARK, 0.2, 45)
+	end,
+	wrench = function(ic)
+		iline(ic, 0.2, 0.82, 0.62, 0.4, 0.13, STEEL)
+		icircle(ic, 0.64, 0.38, 0.26, STEEL)
+		iline(ic, 0.64, 0.38, 0.85, 0.35, 0.13, STEEL)
+		iline(ic, 0.64, 0.38, 0.67, 0.17, 0.13, STEEL)
+		icircle(ic, 0.25, 0.77, 0.06, STEEL_DARK)
+	end,
+	music = function(ic)
+		icircle(ic, 0.3, 0.74, 0.22, ic.color)
+		icircle(ic, 0.7, 0.66, 0.22, ic.color)
+		iline(ic, 0.39, 0.74, 0.39, 0.24, 0.08, ic.color)
+		iline(ic, 0.79, 0.66, 0.79, 0.16, 0.08, ic.color)
+		iline(ic, 0.39, 0.24, 0.79, 0.16, 0.12, ic.color)
+	end,
+	sound = function(ic)
+		ibox(ic, 0.12, 0.38, 0.16, 0.24, ic.color, 0.2)
+		itri(ic, 0.16, 0.2, 0.6, "left", ic.color)
+		for _, r in { 0.17, 0.31 } do
+			local px, py = 0, 0
+			for i = 0, 4 do
+				local a = math.rad(-50 + 25 * i)
+				local x, y = 0.5 + r * math.cos(a), 0.5 + r * math.sin(a)
+				if i > 0 then
+					iline(ic, px, py, x, y, 0.07, ic.color)
+				end
+				px, py = x, y
+			end
+		end
+	end,
 }
 
 local ICON_DEFAULTS: { [string]: Color3 } = {
 	star = hex("#ffd23f"), heart = hex("#ff4d6d"), coin = hex("#ffc83d"), shield = hex("#5aa9ff"),
 	bolt = hex("#ffe14d"), gift = hex("#ff7ab8"), info = hex("#60a5fa"), warning = hex("#fbbf24"),
+	question = hex("#60a5fa"),
 }
+
+-- Words that mean an icon. Keys are lower case letters and digits only.
+local ICON_ALIASES: { [string]: string } = {
+	cross = "close", add = "plus", remove = "minus", tick = "check", ok = "check", done = "check", claim = "check",
+	gun = "blaster", pistol = "blaster", rifle = "blaster", laser = "blaster", raygun = "blaster",
+	weapon = "sword", blade = "sword", knife = "sword", dagger = "sword", katana = "sword", saber = "sword",
+	heal = "potion", healing = "potion", elixir = "potion", tonic = "potion", brew = "potion", redpotion = "potion",
+	healthpotion = "potion", bluepotion = "potion-blue", manapotion = "potion-blue", greenpotion = "potion-green",
+	luckpotion = "potion-green", purplepotion = "potion-purple", magicpotion = "potion-purple",
+	bottle = "flask", medkit = "flask", science = "flask", lab = "flask", chemical = "flask",
+	health = "heart", hp = "heart", life = "heart", love = "heart", lives = "heart", like = "heart",
+	gem = "crystal", diamond = "crystal", jewel = "crystal", ruby = "crystal", emerald = "crystal", sapphire = "crystal", shard = "crystal",
+	cash = "coin", money = "coin", gold = "coin", robux = "coin", token = "coin", currency = "coin", buck = "coin", dollar = "coin",
+	armor = "armour", chestplate = "armour", vest = "armour", defense = "shield", defence = "shield", protection = "shield", guard = "shield",
+	energy = "bolt", power = "bolt", lightning = "bolt", electric = "bolt", stamina = "bolt", charge = "battery", cell = "battery",
+	settings = "gear", options = "gear", cog = "gear", config = "gear", locked = "lock", secure = "lock",
+	house = "home", base = "home", lobby = "home", spawn = "home",
+	shop = "cart", store = "cart", buy = "cart", market = "cart",
+	reward = "gift", present = "gift", bonus = "gift", pack = "gift", bundle = "gift", daily = "gift",
+	crate = "chest", box = "chest", loot = "chest", treasure = "chest", lootbox = "chest",
+	xp = "star", level = "star", luck = "star", favorite = "star", favourite = "star", rank = "star",
+	help = "question", faq = "question", unknown = "question", random = "question", about = "info", tip = "info",
+	start = "play", resume = "play", alert = "warning", danger = "warning",
+	cpu = "chip", circuit = "chip", part = "chip", tech = "chip",
+	pick = "pickaxe", mine = "pickaxe", mining = "pickaxe", drill = "pickaxe", dig = "pickaxe", ore = "pickaxe",
+	unlock = "key", door = "key", keycard = "key",
+	boost = "rocket", launch = "rocket", jetpack = "rocket", spaceship = "rocket",
+	speed = "boots", boot = "boots", shoe = "boots", shoes = "boots", sneaker = "boots", run = "boots", sprint = "boots",
+	vip = "crown", king = "crown", queen = "crown", royal = "crown", premium = "crown",
+	collect = "magnet", attract = "magnet",
+	award = "trophy", win = "trophy", winner = "trophy", wins = "trophy", leaderboard = "trophy", cup = "trophy", achievement = "trophy",
+	teleport = "pin", location = "pin", map = "pin", waypoint = "pin", world = "pin", zone = "pin",
+	storage = "backpack", bag = "backpack", inventory = "backpack",
+	paused = "pause", leave = "exit", quit = "exit", logout = "exit",
+	time = "clock", timer = "clock", hour = "clock", cooldown = "clock", countdown = "clock",
+	quest = "scroll", mission = "scroll", task = "scroll", note = "scroll", letter = "scroll", recipe = "scroll", book = "scroll",
+	hatch = "egg",
+	pet = "paw", dog = "paw", cat = "paw", puppy = "paw", kitten = "paw", animal = "paw", companion = "paw",
+	fire = "flame", burn = "flame", lava = "flame", streak = "flame", torch = "flame",
+	death = "skull", dead = "skull", kill = "skull", kills = "skull", enemy = "skull", boss = "skull",
+	build = "hammer", craft = "hammer", crafting = "hammer", anvil = "hammer", smith = "hammer", forge = "hammer",
+	tool = "wrench", repair = "wrench", fix = "wrench", spanner = "wrench", mechanic = "wrench",
+	song = "music", tune = "music", radio = "music", melody = "music",
+	audio = "sound", volume = "sound", sfx = "sound", speaker = "sound", mute = "sound",
+}
+local POTION_TINT: { [string]: string } = {
+	blue = "potion-blue", mana = "potion-blue", water = "potion-blue", ice = "potion-blue", frost = "potion-blue",
+	green = "potion-green", luck = "potion-green", lucky = "potion-green", poison = "potion-green", toxic = "potion-green",
+	purple = "potion-purple", magic = "potion-purple", mystery = "potion-purple", shadow = "potion-purple", void = "potion-purple",
+}
+
+local function singular(w: string): string
+	if #w > 4 and string.sub(w, -3) == "ies" then
+		return string.sub(w, 1, -4) .. "y"
+	elseif #w > 3 and string.sub(w, -2) == "es" and ICONS[string.sub(w, 1, -3)] then
+		return string.sub(w, 1, -3)
+	elseif #w > 3 and string.sub(w, -1) == "s" and string.sub(w, -2) ~= "ss" then
+		return string.sub(w, 1, -2)
+	end
+	return w
+end
+
+-- "Sword", "swords", "gun" and "Blue Potion" all resolve; nil when nothing fits.
+local function resolveIcon(name: any): string?
+	if typeof(name) ~= "string" then
+		return nil
+	end
+	local key = string.gsub(string.lower(name), "[%s_]+", "-")
+	if ICONS[key] then
+		return key
+	end
+	local sq = squash(key)
+	for _, k in { sq, singular(sq) } do
+		if ICONS[k] then
+			return k
+		end
+		local a = ICON_ALIASES[k]
+		if a and ICONS[a] then
+			return a
+		end
+	end
+	return nil
+end
+
+-- Reads an item name: icon names first, last word first ("Fire Sword" ->
+-- sword), then the alias words ("Laser Gun" -> blaster).
+local function guessIcon(text: any): string?
+	if typeof(text) ~= "string" then
+		return nil
+	end
+	local words: { string } = {}
+	for w in string.gmatch(string.lower(text), "%a+") do
+		if #w >= 2 then
+			table.insert(words, w)
+		end
+	end
+	local found: string? = nil
+	for i = #words, 1, -1 do
+		local w = words[i]
+		if ICONS[w] then
+			found = w
+		elseif ICONS[singular(w)] then
+			found = singular(w)
+		end
+		if found then
+			break
+		end
+	end
+	if not found then
+		for i = #words, 1, -1 do
+			found = resolveIcon(words[i])
+			if found then
+				break
+			end
+		end
+	end
+	if found == "potion" or found == "flask" then
+		for _, w in words do
+			local tint = POTION_TINT[w]
+			if tint and ICONS[tint] then
+				return tint
+			end
+		end
+	end
+	return found
+end
+Kit.resolveIcon = resolveIcon
+Kit.guessIcon = guessIcon
 
 ----------------------------------------------------------------------
 -- The UI object: holds the theme and everything that must be cleaned up
@@ -615,11 +1076,11 @@ local ICON_DEFAULTS: { [string]: Color3 } = {
 
 local UI = {}
 UI.__index = UI
-export type UI = typeof(setmetatable({} :: { theme: Theme, maid: Maid }, UI))
+export type UI = typeof(setmetatable({} :: { theme: Theme, maid: Maid, pop: UIScale? }, UI))
 
 export type ButtonProps = {
 	text: string?,
-	variant: string?, -- "primary" | "secondary" | "danger"
+	variant: string?, -- "primary" | "secondary" | "danger" | "success"
 	icon: string?,
 	size: UDim2?,
 	position: UDim2?,
@@ -641,16 +1102,12 @@ export type ButtonHandle = {
 
 function Kit.new(theme: string | Theme): UI
 	local resolved: Theme
-	if typeof(theme) == "string" then
-		local found = themes[theme]
-		if not found then
-			error(`UIForgerKit: unknown theme "{theme}". Use one of: {table.concat(Kit.themeNames, ", ")}`, 2)
-		end
-		resolved = found
-	else
+	if typeof(theme) == "table" then
 		resolved = theme
+	else
+		resolved = themes[resolveName("theme", theme, THEME_ALIASES, Kit.themeNames)]
 	end
-	return setmetatable({ theme = resolved, maid = Maid.new() }, UI)
+	return setmetatable({ theme = resolved, maid = Maid.new(), pop = nil }, UI)
 end
 
 function UI.Destroy(self: UI)
@@ -734,10 +1191,13 @@ export type IconOpts = {
 }
 
 function UI.Icon(self: UI, parent: Instance, name: string, o: IconOpts?): Frame
-	local recipe = ICONS[name]
-	if not recipe then
-		error(`UIForgerKit: unknown icon "{name}"`, 2)
+	local resolved = resolveIcon(name)
+	if not resolved then
+		resolved = guessIcon(name) or "gift"
+		warnOnce("icon:" .. tostring(name), `no icon named "{tostring(name)}", showing "{resolved}". All names: Kit.describe("icons")`)
 	end
+	name = resolved :: string
+	local recipe = ICONS[name]
 	local opts: IconOpts = o or {}
 	local px = opts.size or 24
 	local root: any = make("Frame", {
@@ -791,6 +1251,10 @@ local function paletteFor(th: Theme, variant: string): Palette
 			tn = if glass then 0.25 else 0, th = if glass then 0.1 else 0,
 			text = if th.name == "cartoon-outline" then Color3.new(1, 1, 1) else th.textOnSurface,
 			gradMul = th.gradMul }
+	elseif variant == "success" then
+		local s = th.success
+		return { n = s, h = lighten(s, 0.15), p = darken(s, 0.2), d = s:Lerp(th.panel, 0.7),
+			tn = if glass then 0.2 else 0, th = if glass then 0.05 else 0, text = th.ink, gradMul = th.gradMul }
 	elseif variant == "secondary" then
 		return { n = th.secondary, h = th.secondaryHover, p = th.secondaryPressed, d = th.secondary,
 			tn = if glass then 0.86 else 0, th = if glass then 0.74 else 0, text = th.text, gradMul = nil }
@@ -935,6 +1399,7 @@ export type WindowProps = {
 	onClose: (() -> ())?,
 	closable: boolean?,
 	name: string?,
+	icon: string?, -- icon in a round badge before the title
 }
 export type WindowHandle = {
 	Root: Frame, Panel: Frame, Plate: Frame, Body: Frame, Title: TextLabel, Close: ButtonHandle?,
@@ -957,16 +1422,48 @@ function UI.Window(self: UI, parent: Instance, props: WindowProps): WindowHandle
 		BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Active = true,
 	}, root)
 	skin(self, panel, { radius = th.panelRadius, stroke = th.panelStroke, strokeTh = th.strokeThickness, strokeTr = th.strokeTransparency, glow = true, shine = false })
+	-- soft depth (a glow for neon) from UIShadow where the engine has it
+	local soft = th.soft
+	if soft then
+		pcall(function()
+			make("UIShadow", {
+				Color = soft.color, Transparency = soft.transparency, BlurRadius = UDim.new(0, soft.blur),
+				Offset = UDim2.fromOffset(0, soft.dy),
+			}, panel)
+		end)
+	end
 	local plate: any = make("Frame", {
 		Name = "Plate", BackgroundColor3 = th.plate, BackgroundTransparency = th.plateTransparency,
 		BorderSizePixel = 0, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 52),
 	}, panel)
 	skin(self, plate, { radius = th.radius + 2, stroke = if th.name == "cartoon-outline" then th.strokeColor else nil, strokeTh = th.strokeThickness, shine = true })
-	local title = label(self, plate, props.title or "", {
+	local titleText = props.title or ""
+	local title = label(self, plate, if th.titleUpper then string.upper(titleText) else titleText, {
 		Name = "Title", Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -72, 1, 0),
-		FontFace = th.fontBold, TextSize = th.sizeTitle, TextColor3 = if th.name == "cartoon-outline" then th.ink else th.text,
+		FontFace = th.fontTitle or th.fontBold, TextSize = th.sizeTitle,
+		TextColor3 = th.titleColor or (if th.name == "cartoon-outline" then th.ink else th.text),
 		TextTruncate = Enum.TextTruncate.AtEnd,
 	})
+	if th.titleStroke then
+		make("UIStroke", { Color = th.titleStroke, Thickness = 2.5, LineJoinMode = Enum.LineJoinMode.Round }, title)
+	end
+	-- the screen's icon in a round badge before the title
+	if props.icon then
+		local cartoon = th.name == "cartoon-outline"
+		local well: any = make("Frame", {
+			Name = "TitleIcon", BackgroundColor3 = if cartoon then Color3.new(1, 1, 1) else th.field,
+			BackgroundTransparency = if th.name == "glass" then 0.45 else 0, BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 7, 0.5, 0), Size = UDim2.fromOffset(42, 42),
+		}, plate)
+		corner(well, 999)
+		stroke(well, if cartoon then th.strokeColor else th.accent, if cartoon then 3 else 1.5, if th.name == "glass" then 0.35 else 0)
+		local ic = self:Icon(well, props.icon, { size = 26 })
+		ic.AnchorPoint = Vector2.new(0.5, 0.5)
+		ic.Position = UDim2.fromScale(0.5, 0.5)
+		ic.Size = UDim2.fromScale(0.64, 0.64)
+		title.Position = UDim2.fromOffset(58, 0)
+		title.Size = UDim2.new(1, -114, 1, 0)
+	end
 	local closeHandle: ButtonHandle? = nil
 	if props.closable ~= false then
 		closeHandle = self:IconButton(plate, {
@@ -990,6 +1487,10 @@ function UI.Window(self: UI, parent: Instance, props: WindowProps): WindowHandle
 				root.Size = if short then UDim2.fromScale(0.94, 0.94) else UDim2.fromScale(0.92, 0.88)
 			end
 			plate.Size = UDim2.new(1, -16, 0, if short then 44 else 52)
+			local badge: any = plate:FindFirstChild("TitleIcon")
+			if badge then
+				badge.Size = UDim2.fromOffset(if short then 34 else 42, if short then 34 else 42)
+			end
 			body.Position = UDim2.fromOffset(12, if short then 60 else 70)
 			body.Size = UDim2.new(1, -24, 1, if short then -70 else -82)
 		end
@@ -1280,9 +1781,11 @@ end
 export type ItemData = {
 	id: string?, name: string?, icon: string?, count: number?, rarity: string?, disabled: boolean?, empty: boolean?,
 	category: string?, description: string?, price: number?, owned: boolean?, stats: { { string } }?, key: string?,
+	equipped: boolean?, badge: string?,
 }
 export type SlotHandle = {
-	Root: TextButton, SetSelected: (boolean) -> (), SetDisabled: (boolean) -> (), Simulate: (string) -> (), GetState: () -> string,
+	Root: TextButton, SetSelected: (boolean) -> (), SetDisabled: (boolean) -> (), SetEquipped: (boolean) -> (),
+	Simulate: (string) -> (), GetState: () -> string,
 }
 
 function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onClick: (() -> ())?): SlotHandle
@@ -1333,6 +1836,22 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 			})
 		end
 	end
+	-- equipped: a round check badge in the top left corner
+	local check: any = make("Frame", {
+		Name = "Equipped", BackgroundColor3 = th.success, BorderSizePixel = 0, Position = UDim2.fromOffset(4, 4),
+		Size = UDim2.fromOffset(18, 18), Visible = item.equipped == true and not empty, ZIndex = 3, Active = false,
+	}, face)
+	corner(check, 9)
+	stroke(check, th.ink, if cartoon then 2 else 1, 0)
+	local mark = self:Icon(check, "check", { size = 12, color = th.ink })
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.fromScale(0.5, 0.5)
+	for _, d in mark:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex = 4
+		end
+	end
+	mark.ZIndex = 4
 	local hover, selected, disabled, down = false, false, item.disabled == true, false
 	local state = "normal"
 	local function apply()
@@ -1375,6 +1894,7 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 		Root = face,
 		SetSelected = function(v: boolean) selected = v; apply() end,
 		SetDisabled = function(v: boolean) disabled = v; face.Interactable = not v; apply() end,
+		SetEquipped = function(v: boolean) check.Visible = v and not empty end,
 		Simulate = function(s: string) hover, down = s == "hover" or s == "pressed", s == "pressed"; apply() end,
 		GetState = function() return state end,
 	}
@@ -1495,8 +2015,20 @@ end
 
 type Data = { [string]: any }
 export type Handle = {
-	Gui: Instance, Stage: Frame, UI: UI, Screen: string, Theme: Theme, Widgets: { [string]: any }, Destroy: () -> (),
+	Gui: Instance, Stage: Frame, UI: UI, Screen: string, Theme: Theme, Widgets: { [string]: any },
+	Destroy: () -> (), -- removes it at once
+	Close: () -> (), -- short close animation, then Destroy
 }
+
+-- The close button of a screen: close it, then tell the game.
+local function closer(data: Data, handle: Handle): () -> ()
+	return function()
+		handle.Close()
+		if data.onClose then
+			data.onClose()
+		end
+	end
+end
 
 local DEFAULT_ITEMS: { ItemData } = {
 	{ id = "blaster", name = "Pulse Blaster", icon = "blaster", rarity = "rare", category = "Weapons", description = "Rapid-fire energy weapon with a short cooldown.", stats = { { "Damage", "34" }, { "Rate", "6 / s" }, { "Range", "48 m" } } },
@@ -1529,13 +2061,451 @@ local function onSize(ui: UI, inst: GuiObject, fn: () -> ())
 end
 
 local function filterItems(items: { ItemData }, tab: string): { ItemData }
-	if tab == "All" then
+	local want = squash(tab)
+	if want == "all" then
 		local out: { ItemData } = table.clone(items)
 		return out
 	end
 	local out: { ItemData } = {}
 	for _, it in items do
-		if it.category == tab then table.insert(out, it) end
+		if it.category and squash(it.category) == want then table.insert(out, it) end
+	end
+	return out
+end
+
+----------------------------------------------------------------------
+-- Forgiving data: every screen's data goes through normalizeData first.
+-- Keys are case-insensitive and have aliases; items can be strings or a
+-- dictionary; numbers can be text; unknown keys get one warning each.
+----------------------------------------------------------------------
+
+local SCREEN_KEYS: { [string]: { string } } = {
+	shop = { "title", "coins", "currency", "items", "tabs", "onBuy", "onClose" },
+	inventory = { "title", "items", "tabs", "actionText", "onEquip", "onDrop", "onClose" },
+	settings = { "title", "toggles", "sliders", "onChange", "onClose" },
+	hud = { "health", "maxHealth", "energy", "maxEnergy", "level", "coins", "currency", "hotbar", "onMenu" },
+	confirm = { "title", "message", "icon", "confirmText", "cancelText", "danger", "onConfirm", "onCancel" },
+	rewards = { "title", "rewards", "day", "claimed", "nextIn", "onClaim", "onClose" },
+	quests = { "title", "quests", "tabs", "currency", "onClaim", "onClose" },
+	pause = { "title", "buttons", "onResume", "onSettings", "onShop", "onHelp", "onLeave", "onButton", "onClose" },
+}
+Kit.screenKeys = SCREEN_KEYS
+
+local DATA_ALIASES: { [string]: string } = {
+	products = "items", goods = "items", offers = "items", catalog = "items", catalogue = "items", stock = "items",
+	list = "items", entries = "items", pets = "items", weapons = "items", tools = "items",
+	money = "coins", cash = "coins", gold = "coins", gems = "coins", gem = "coins", balance = "coins", wallet = "coins", points = "coins",
+	heading = "title", header = "title", name = "title", label = "title",
+	categories = "tabs", filters = "tabs",
+	hp = "health", maxhp = "maxHealth", healthmax = "maxHealth", stamina = "energy", mana = "energy",
+	maxstamina = "maxEnergy", maxmana = "maxEnergy", energymax = "maxEnergy", lvl = "level",
+	text = "message", body = "message", description = "message", question = "message",
+	switches = "toggles", checkboxes = "toggles", ranges = "sliders",
+	toolbar = "hotbar", hotbaritems = "hotbar", slots = "hotbar", quickbar = "hotbar",
+	onpurchase = "onBuy", buy = "onBuy", purchase = "onBuy", onbuyitem = "onBuy",
+	equip = "onEquip", onequipitem = "onEquip", drop = "onDrop", close = "onClose", onexit = "onClose",
+	confirm = "onConfirm", onyes = "onConfirm", onok = "onConfirm", cancel = "onCancel", onno = "onCancel",
+	changed = "onChange", onchanged = "onChange", menu = "onMenu",
+	yestext = "confirmText", oktext = "confirmText", notext = "cancelText",
+	buttontext = "actionText", equiptext = "actionText", currencyicon = "currency", coinicon = "currency",
+	days = "rewards", prizes = "rewards", dailyrewards = "rewards", calendar = "rewards", today = "day", currentday = "day",
+	streak = "day", claimeddays = "claimed", collected = "claimed", nextreward = "nextIn", countdown = "nextIn", timeleft = "nextIn",
+	missions = "quests", tasks = "quests", challenges = "quests", objectives = "quests", achievements = "quests",
+	options = "buttons", actions = "buttons", menuitems = "buttons",
+	claim = "onClaim", collect = "onClaim", oncollect = "onClaim", onclaimreward = "onClaim",
+	resume = "onResume", oncontinue = "onResume", onplay = "onResume", leave = "onLeave", quit = "onLeave", onquit = "onLeave",
+	settings = "onSettings", onoptions = "onSettings", shop = "onShop", store = "onShop", onstore = "onShop", help = "onHelp",
+	click = "onButton", onclick = "onButton", onpress = "onButton", onselect = "onButton",
+}
+
+local ITEM_KEYS: { [string]: string } = {
+	id = "id", key = "id", itemid = "id",
+	name = "name", title = "name", label = "name", displayname = "name", itemname = "name",
+	icon = "icon", image = "icon", iconname = "icon", emoji = "icon", sprite = "icon", picture = "icon", glyph = "icon",
+	count = "count", amount = "count", qty = "count", quantity = "count", stack = "count", number = "count",
+	rarity = "rarity", tier = "rarity", quality = "rarity", grade = "rarity", rank = "rarity",
+	category = "category", type = "category", group = "category", tab = "category", kind = "category", section = "category", class = "category",
+	description = "description", desc = "description", info = "description", text = "description", details = "description",
+	about = "description", lore = "description", tooltip = "description",
+	stats = "stats", stat = "stats", attributes = "stats", properties = "stats",
+	price = "price", cost = "price", robux = "price", coins = "price", gems = "price", value = "price",
+	owned = "owned", isowned = "owned", bought = "owned", purchased = "owned", unlocked = "owned",
+	equipped = "equipped", isequipped = "equipped", equip = "equipped", active = "equipped", worn = "equipped",
+	disabled = "disabled", locked = "disabled", islocked = "disabled", empty = "empty",
+	badge = "badge", tag = "badge", ribbon = "badge", sale = "badge", flag = "badge", banner = "badge", deal = "badge",
+}
+Kit.itemFields = "name, icon, price, rarity, category, count, description, stats, owned, equipped, badge, disabled"
+
+local RARITY_ORDER = { "common", "uncommon", "rare", "epic", "legendary", "mythic" }
+local RARITY_WORDS: { [string]: string } = {
+	common = "common", normal = "common", basic = "common", standard = "common", grey = "common", gray = "common", white = "common",
+	uncommon = "uncommon", green = "uncommon",
+	rare = "rare", blue = "rare",
+	epic = "epic", purple = "epic", superrare = "epic", veryrare = "epic", special = "epic",
+	legendary = "legendary", legend = "legendary", gold = "legendary", golden = "legendary", orange = "legendary",
+	mythic = "mythic", mythical = "mythic", secret = "mythic", exotic = "mythic", divine = "mythic", ultra = "mythic", red = "mythic", pink = "mythic",
+}
+
+-- Shop and HUD currency: the icon name, and the word used in messages.
+local CURRENCY_WORDS: { [string]: string } = {
+	coin = "coins", crystal = "gems", star = "stars", heart = "hearts", bolt = "energy", gift = "tickets",
+}
+
+local function truthy(v: any): boolean
+	if typeof(v) == "string" then
+		local s = squash(v)
+		return s == "true" or s == "yes" or s == "y" or s == "1" or s == "on"
+	end
+	return v == true or (typeof(v) == "number" and v ~= 0)
+end
+
+local function normalizeStats(v: any): { { string } }?
+	if typeof(v) ~= "table" then
+		return nil
+	end
+	local out: { { string } } = {}
+	if #v > 0 then
+		for _, s in v do
+			if typeof(s) == "table" then
+				table.insert(out, { tostring(s[1] or s.label or s.name or ""), tostring(s[2] or s.value or "") })
+			else
+				local a, b = string.match(tostring(s), "^(.-):%s*(.+)$")
+				table.insert(out, { a or tostring(s), b or "" })
+			end
+		end
+	else
+		for k, val in v do
+			table.insert(out, { tostring(k), tostring(val) })
+		end
+		table.sort(out, function(a, b) return a[1] < b[1] end)
+	end
+	return out
+end
+
+local function normalizeItem(raw: any, index: number, ctx: string): ItemData
+	local src: { [any]: any } = if typeof(raw) == "table" then raw else { name = tostring(raw) }
+	local it: { [string]: any } = {}
+	for k, v in src do
+		local canon = ITEM_KEYS[squash(tostring(k))]
+		if canon then
+			if it[canon] == nil then
+				it[canon] = v
+			end
+		elseif typeof(k) == "string" then
+			warnOnce(`{ctx}.item.{k}`, `{ctx} items ignore the key "{k}". Item keys: {Kit.itemFields}`)
+		end
+	end
+	if truthy(it.empty) then
+		return { empty = true }
+	end
+	for _, k in { "name", "category", "description" } do
+		if it[k] ~= nil then
+			it[k] = tostring(it[k])
+		end
+	end
+	if it.badge ~= nil then
+		it.badge = if it.badge == true then "NEW" elseif it.badge == false then nil else tostring(it.badge)
+	end
+	it.price = toNumber(it.price)
+	it.count = toNumber(it.count)
+	for _, k in { "owned", "equipped", "disabled" } do
+		if it[k] ~= nil then
+			it[k] = truthy(it[k])
+		end
+	end
+	-- rarity: any case, colour words, or a number 1-6; unknown -> common
+	local r = it.rarity
+	if typeof(r) == "number" then
+		it.rarity = RARITY_ORDER[math.clamp(math.floor(r), 1, #RARITY_ORDER)]
+	elseif r ~= nil then
+		local found = RARITY_WORDS[squash(tostring(r))]
+		if not found then
+			warnOnce("rarity:" .. tostring(r), `unknown rarity "{tostring(r)}", using common. Rarities: {table.concat(RARITY_ORDER, ", ")}`)
+		end
+		it.rarity = found or "common"
+	end
+	-- icon: a known name or alias, else a guess from the name, else a gift box
+	local icon = resolveIcon(it.icon)
+	if not icon then
+		local guess = guessIcon(it.name) or guessIcon(it.category) or guessIcon(it.description)
+		if it.icon ~= nil then
+			warnOnce("icon:" .. tostring(it.icon), `no icon named "{tostring(it.icon)}", showing "{guess or "gift"}". All names: Kit.describe("icons")`)
+		elseif not guess then
+			warnOnce("guess:" .. tostring(it.name), `no icon fits "{tostring(it.name)}", showing "gift". Set icon to a name from Kit.iconNames`)
+		end
+		icon = guess or "gift"
+	end
+	it.icon = icon
+	it.stats = normalizeStats(it.stats)
+	it.id = if it.id ~= nil then tostring(it.id) elseif it.name then squash(it.name) else "item" .. index
+	return it :: any
+end
+
+local function normalizeItems(v: any, ctx: string, numberKey: string): { ItemData }
+	local list: { ItemData } = {}
+	if typeof(v) ~= "table" then
+		warnOnce(ctx .. ".items", `{ctx} items must be a list of item tables or names`)
+		return list
+	end
+	if #v > 0 then
+		for i, raw in v do
+			table.insert(list, normalizeItem(raw, i, ctx))
+		end
+	else
+		-- a dictionary: { ["Speed Boots"] = { price = 400 } } or { ["Speed Boots"] = 400 }
+		local keys: { any } = {}
+		for k in v do
+			table.insert(keys, k)
+		end
+		table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+		for i, k in keys do
+			local raw = v[k]
+			local entry: { [any]: any } = if typeof(raw) == "table" then table.clone(raw) else { [numberKey] = raw }
+			if entry.name == nil and entry.Name == nil then
+				entry.name = tostring(k)
+			end
+			table.insert(list, normalizeItem(entry, i, ctx))
+		end
+		if numberKey == "price" then
+			table.sort(list, function(a, b) return (a.price or 0) < (b.price or 0) end)
+		end
+	end
+	local seen: { [string]: boolean } = {}
+	for i, it in list do
+		local id = it.id
+		if id then
+			if seen[id] then
+				it.id = id .. "_" .. i
+			end
+			seen[it.id :: string] = true
+		end
+	end
+	return list
+end
+
+-- Tabs from the item categories: "All" plus each category in order. No tab
+-- bar at all when the items have fewer than two categories.
+local function deriveTabs(items: { ItemData }): { string }?
+	local cats: { string } = {}
+	local seen: { [string]: boolean } = {}
+	for _, it in items do
+		local c = it.category
+		if c and c ~= "" and squash(c) ~= "all" and not seen[squash(c)] then
+			seen[squash(c)] = true
+			table.insert(cats, c)
+		end
+	end
+	if #cats < 2 then
+		return nil
+	end
+	table.insert(cats, 1, "All")
+	return cats
+end
+
+local function normalizeTabs(v: any): { string }?
+	if typeof(v) ~= "table" then
+		return nil
+	end
+	local out: { string } = {}
+	for _, t in v do
+		table.insert(out, tostring(t))
+	end
+	return if #out > 0 then out else nil
+end
+
+-- Settings rows: { "Music" }, { Music = true }, { Volume = 70 } or full tables.
+local ROW_KEYS: { [string]: string } = {
+	id = "id", key = "id", label = "label", name = "label", title = "label", text = "label",
+	value = "value", default = "value", on = "value", enabled = "value", state = "value", checked = "value",
+	min = "min", minimum = "min", max = "max", maximum = "max", step = "step", increment = "step", icon = "icon",
+}
+local function normalizeRows(v: any, slider: boolean): { { [string]: any } }
+	local out: { { [string]: any } } = {}
+	if typeof(v) ~= "table" then
+		return out
+	end
+	local entries: { { any } } = {}
+	if #v > 0 then
+		for _, e in v do
+			table.insert(entries, { false, e })
+		end
+	else
+		for k, e in v do
+			table.insert(entries, { k, e })
+		end
+		table.sort(entries, function(a, b) return tostring(a[1]) < tostring(b[1]) end)
+	end
+	for _, pair in entries do
+		local key, e = pair[1], pair[2]
+		local row: { [string]: any } = {}
+		if typeof(e) == "table" then
+			for k, x in e do
+				local c = ROW_KEYS[squash(tostring(k))]
+				if c then
+					row[c] = x
+				end
+			end
+		elseif key == false then
+			row.label = e
+		else
+			row.value = e
+		end
+		local name = row.label or (if key ~= false then key else nil) or row.id or "Option"
+		row.label = tostring(name)
+		row.id = tostring(row.id or squash(row.label))
+		if slider then
+			local lo, hi = toNumber(row.min) or 0, toNumber(row.max) or 100
+			if hi <= lo then
+				hi = lo + 1
+			end
+			local span = hi - lo
+			row.min, row.max = lo, hi
+			row.value = math.clamp(toNumber(row.value) or (lo + hi) / 2, lo, hi)
+			row.step = toNumber(row.step) or (if span > 20 then 5 elseif span > 2 then 1 else span / 20)
+		else
+			row.value = if row.value == nil then true else truthy(row.value)
+		end
+		table.insert(out, row)
+	end
+	return out
+end
+
+-- Quests: name, description, progress, goal, reward, icon, claimed, category.
+local QUEST_KEYS: { [string]: string } = {
+	id = "id", key = "id", name = "name", title = "name", label = "name", quest = "name", text = "name",
+	description = "description", desc = "description", info = "description", details = "description", subtitle = "description",
+	progress = "progress", current = "progress", count = "progress", value = "progress", have = "progress",
+	goal = "goal", target = "goal", max = "goal", total = "goal", required = "goal", need = "goal",
+	reward = "reward", prize = "reward", coins = "reward", payout = "reward",
+	icon = "icon", image = "icon", claimed = "claimed", collected = "claimed",
+	complete = "complete", completed = "complete", done = "complete",
+	category = "category", type = "category", tab = "category", group = "category",
+}
+local function normalizeQuests(v: any): { { [string]: any } }
+	local out: { { [string]: any } } = {}
+	if typeof(v) ~= "table" then
+		return out
+	end
+	for i, e in v do
+		local q: { [string]: any } = {}
+		if typeof(e) == "table" then
+			for k, x in e do
+				local c = QUEST_KEYS[squash(tostring(k))]
+				if c and q[c] == nil then
+					q[c] = x
+				end
+			end
+		else
+			q.name = e
+		end
+		q.name = tostring(q.name or (if typeof(i) == "string" then i else "Quest " .. tostring(i)))
+		q.goal = math.max(toNumber(q.goal) or 1, 1)
+		q.progress = math.clamp(toNumber(q.progress) or (if truthy(q.complete) then q.goal else 0), 0, q.goal)
+		q.reward = toNumber(q.reward)
+		q.claimed = truthy(q.claimed)
+		q.id = tostring(q.id or (squash(q.name) .. tostring(i)))
+		q.icon = resolveIcon(q.icon) or guessIcon(q.name) or "scroll"
+		if q.description ~= nil then
+			q.description = tostring(q.description)
+		end
+		if q.category ~= nil then
+			q.category = tostring(q.category)
+		end
+		table.insert(out, q)
+	end
+	return out
+end
+
+local NUMBER_KEYS = { "coins", "health", "maxHealth", "energy", "maxEnergy", "level", "day", "claimed", "nextIn" }
+
+local function normalizeData(screen: string, raw: any): Data
+	local out: Data = {}
+	if raw == nil then
+		return out
+	elseif typeof(raw) ~= "table" then
+		warnOnce("data:" .. screen, `data must be a table, got {typeof(raw)}; using the defaults`)
+		return out
+	end
+	local keys = SCREEN_KEYS[screen] or {}
+	local lookup: { [string]: string } = {}
+	for _, k in keys do
+		lookup[squash(k)] = k
+	end
+	local gemWords = false
+	for k, v in raw do
+		local name = tostring(k)
+		local sq = squash(name)
+		local alias = DATA_ALIASES[sq]
+		local canon = lookup[sq] or (if alias then lookup[squash(alias)] else nil)
+		if not canon then
+			warnOnce(`data:{screen}:{name}`, `{screen} ignores the data key "{name}". Keys: {table.concat(keys, ", ")}`)
+		elseif string.sub(canon, 1, 2) == "on" and typeof(v) ~= "function" then
+			warnOnce(`data:{screen}:{name}`, `{canon} must be a function, got {typeof(v)}`)
+		elseif out[canon] == nil then
+			out[canon] = v
+			gemWords = gemWords or sq == "gems" or sq == "gem"
+		end
+	end
+	if gemWords and out.currency == nil and lookup.currency then
+		out.currency = "gem"
+	end
+	if out.items ~= nil then
+		out.items = normalizeItems(out.items, screen, if screen == "shop" then "price" else "count")
+	end
+	if out.hotbar ~= nil then
+		out.hotbar = normalizeItems(out.hotbar, screen, "count")
+	end
+	if out.tabs ~= nil then
+		out.tabs = normalizeTabs(out.tabs)
+	end
+	if out.toggles ~= nil then
+		out.toggles = normalizeRows(out.toggles, false)
+	end
+	if out.sliders ~= nil then
+		out.sliders = normalizeRows(out.sliders, true)
+	end
+	if out.rewards ~= nil then
+		out.rewards = normalizeItems(out.rewards, screen, "count")
+	end
+	if out.quests ~= nil then
+		out.quests = normalizeQuests(out.quests)
+	end
+	if typeof(out.claimed) == "table" then
+		local n = 0
+		for _, c in out.claimed do
+			if truthy(c) then
+				n += 1
+			end
+		end
+		out.claimed = n
+	end
+	if out.buttons ~= nil then
+		local names: { string } = {}
+		local raw: any = if typeof(out.buttons) == "table" then out.buttons else { out.buttons }
+		for _, b in raw do
+			local n = if typeof(b) == "table" then (b.name or b.text or b.label or b[1]) else b
+			if n ~= nil then
+				table.insert(names, tostring(n))
+			end
+		end
+		out.buttons = names
+	end
+	for _, k in NUMBER_KEYS do
+		if out[k] ~= nil then
+			local n = toNumber(out[k])
+			if n == nil then
+				warnOnce(`data:{screen}:{k}:nan`, `{k} should be a number, got "{tostring(out[k])}"`)
+			end
+			out[k] = n
+		end
+	end
+	if out.currency ~= nil then
+		out.currency = resolveIcon(out.currency) or guessIcon(tostring(out.currency)) or "coin"
+	end
+	for _, k in { "title", "message", "confirmText", "cancelText", "actionText" } do
+		if out[k] ~= nil then
+			out[k] = tostring(out[k])
+		end
 	end
 	return out
 end
@@ -1545,11 +2515,11 @@ local SCREENS: { [string]: (UI, Frame, Data, Handle) -> () } = {}
 SCREENS.inventory = function(ui, stage, data, handle)
 	local th = themeOf(ui)
 	local items: { ItemData } = pick(data, "items", DEFAULT_ITEMS)
-	local tabs: { string } = pick(data, "tabs", { "All", "Weapons", "Gear", "Items" })
-	local win = ui:Window(stage, { title = pick(data, "title", "Inventory"), onClose = data.onClose or function() handle.Destroy() end })
+	local tabs: { string }? = data.tabs or deriveTabs(items)
+	local win = ui:Window(stage, { title = pick(data, "title", "Inventory"), icon = "backpack", onClose = closer(data, handle) })
 	local body = win.Body
-	local shown = filterItems(items, tabs[1])
-	local tabBar: TabBarHandle
+	local shown = if tabs then filterItems(items, tabs[1]) else table.clone(items)
+	local tabBar: TabBarHandle? = nil
 	local grid: GridHandle
 	local detail: any = make("Frame", {
 		Name = "Detail", BackgroundColor3 = th.field, BackgroundTransparency = th.fieldTransparency, BorderSizePixel = 0,
@@ -1582,7 +2552,7 @@ SCREENS.inventory = function(ui, stage, data, handle)
 		end
 	end
 
-	local function show(item: ItemData?)
+	local function show(item: ItemData?, index: number?)
 		clear(scroll)
 		clear(actions)
 		scroll.CanvasPosition = Vector2.zero
@@ -1622,33 +2592,51 @@ SCREENS.inventory = function(ui, stage, data, handle)
 			if i > 1 then ui:Divider(statsBox, i * 2 - 1).BackgroundTransparency = 0.85 end
 			ui:StatRow(statsBox, st[1], st[2], { layoutOrder = i * 2, onField = true })
 		end
-		local equip: ButtonHandle
-		equip = ui:Button(actions, {
-			text = if item.disabled then "Locked" else pick(data, "actionText", "Equip"), icon = if item.disabled then "lock" else "check", size = UDim2.new(0.6, -4, 1, 0),
+		local verb = pick(data, "actionText", "Equip")
+		ui:Button(actions, {
+			text = if item.disabled then "Locked" elseif item.equipped then "Unequip" else verb,
+			icon = if item.disabled then "lock" elseif item.equipped then "close" else "check",
+			variant = if item.equipped then "secondary" else "primary", size = UDim2.new(0.6, -4, 1, 0),
 			disabled = item.disabled == true, name = "Equip",
 			onClick = function()
-				equip.SetText("Equipped")
-				if data.onEquip then data.onEquip(item) end
+				item.equipped = not item.equipped
+				local slot = if index then grid.Slots[index] else nil
+				if slot then
+					slot.SetEquipped(item.equipped == true)
+				end
+				if data.onEquip then
+					data.onEquip(item, item.equipped == true)
+				end
+				show(item, index)
 			end,
 		})
-		ui:Button(actions, { text = "Drop", variant = "secondary", size = UDim2.new(0.4, -4, 1, 0), layoutOrder = 2, name = "Drop", disabled = item.disabled == true })
+		ui:Button(actions, {
+			text = "Drop", variant = "secondary", size = UDim2.new(0.4, -4, 1, 0), layoutOrder = 2, name = "Drop", disabled = item.disabled == true,
+			onClick = function()
+				if data.onDrop then
+					data.onDrop(item)
+				end
+			end,
+		})
 	end
 
-	tabBar = ui:TabBar(body, {
-		tabs = tabs, size = UDim2.new(1, 0, 0, MIN_TOUCH),
-		onChange = function(_, name)
-			shown = filterItems(items, name)
-			grid.SetItems(shown)
-			show(nil)
-		end,
-	})
+	if tabs then
+		tabBar = ui:TabBar(body, {
+			tabs = tabs, size = UDim2.new(1, 0, 0, MIN_TOUCH),
+			onChange = function(_, name)
+				shown = filterItems(items, name)
+				grid.SetItems(shown)
+				show(nil)
+			end,
+		})
+	end
 	grid = ui:SlotGrid(body, {
-		items = shown, selected = 1, onSelect = function(it) show(it) end,
+		items = shown, selected = 1, onSelect = function(it, i) show(it, i) end,
 	})
-	show(shown[1])
+	show(shown[1], 1)
 	local function relayout()
 		local w, h = body.AbsoluteSize.X, body.AbsoluteSize.Y
-		local top = MIN_TOUCH + 8
+		local top = if tabBar then MIN_TOUCH + 8 else 0
 		if w >= 560 then
 			grid.Root.Position = UDim2.fromOffset(0, top)
 			grid.Root.Size = UDim2.new(0.6, -6, 1, -top)
@@ -1681,9 +2669,11 @@ SCREENS.shop = function(ui, stage, data, handle)
 		{ id = "p7", name = "Core Crystal", icon = "crystal", rarity = "legendary", price = 2400, category = "Boosts" },
 		{ id = "p8", name = "Supply Crate", icon = "gift", rarity = "uncommon", price = 150, category = "Boosts", owned = true },
 	})
-	local tabs: { string } = pick(data, "tabs", { "All", "Weapons", "Gear", "Boosts" })
-	local win = ui:Window(stage, { title = pick(data, "title", "Shop"), onClose = data.onClose or function() handle.Destroy() end })
-	win.Title.Size = UDim2.new(1, -230, 1, 0)
+	local tabs: { string }? = data.tabs or deriveTabs(products)
+	local currency: string = data.currency or "coin"
+	local unit = CURRENCY_WORDS[currency] or "coins"
+	local win = ui:Window(stage, { title = pick(data, "title", "Shop"), icon = "cart", onClose = closer(data, handle) })
+	win.Title.Size = UDim2.new(1, -(win.Title.Position.X.Offset + 214), 1, 0)
 	local pill: any = make("Frame", {
 		Name = "Coins", BackgroundColor3 = th.field, BackgroundTransparency = th.fieldTransparency, BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -56, 0.5, 0), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 34),
@@ -1691,15 +2681,16 @@ SCREENS.shop = function(ui, stage, data, handle)
 	skin(ui, pill, { radius = 17, stroke = th.slotStroke, strokeTh = if th.name == "cartoon-outline" then 2 else 1, strokeTr = 0.2 })
 	pad(pill, 8, 0, 12, 0)
 	list(pill, false, 6).VerticalAlignment = Enum.VerticalAlignment.Center
-	ui:Icon(pill, "coin", { size = 22 })
-	local coinLabel = label(ui, pill, tostring(coins), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 34), FontFace = th.fontBold, TextColor3 = th.fieldText, LayoutOrder = 2 })
+	ui:Icon(pill, currency, { size = 22 })
+	local coinLabel = label(ui, pill, commas(coins), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 34), FontFace = th.fontBold, TextColor3 = th.fieldText, LayoutOrder = 2 })
 
 	local cards: { [string]: ButtonHandle } = {}
 	local body = win.Body
-	local shown: string = "All"
+	local shown: string = if tabs then tabs[1] else "All"
+	local top = if tabs then MIN_TOUCH + 8 else 0
 	local scroll: any = make("ScrollingFrame", {
-		Name = "Products", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, MIN_TOUCH + 8),
-		Size = UDim2.new(1, 0, 1, -(MIN_TOUCH + 8)), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		Name = "Products", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, top),
+		Size = UDim2.new(1, 0, 1, -top), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent, ElasticBehavior = Enum.ElasticBehavior.Never,
 	}, body)
 	pad(scroll, 6, 6, 6, 6)
@@ -1723,19 +2714,24 @@ SCREENS.shop = function(ui, stage, data, handle)
 	end
 	local function buy(it: ItemData)
 		local price = it.price or 0
+		local name = it.name or "this item"
 		if coins < price then
-			ui:ConfirmDialog(stage, { title = "Not enough coins", message = `You need {price - coins} more coins for {it.name}.`, single = true, confirmText = "OK", icon = "coin" })
+			ui:ConfirmDialog(stage, { title = `Not enough {unit}`, message = `You need {commas(price - coins)} more {unit} for {name}.`, single = true, confirmText = "OK", icon = currency })
 			return
 		end
 		ui:ConfirmDialog(stage, {
-			title = "Confirm purchase", message = `Buy {it.name} for {price} coins?`, confirmText = "Buy", icon = "cart",
+			title = "Confirm purchase", message = if price > 0 then `Buy {name} for {commas(price)} {unit}?` else `Get {name} for free?`,
+			confirmText = if price > 0 then "Buy" else "Get", icon = it.icon or "cart",
 			onConfirm = function()
+				-- onBuy can return false to cancel (for example when the server says no)
+				if data.onBuy and data.onBuy(it) == false then
+					return
+				end
 				coins -= price
-				coinLabel.Text = tostring(coins)
+				coinLabel.Text = commas(coins)
 				it.owned = true
 				local b = cards[it.id or ""]
 				if b then b.SetText("Owned"); b.SetDisabled(true) end
-				if data.onBuy then data.onBuy(it) end
 			end,
 		})
 	end
@@ -1747,7 +2743,7 @@ SCREENS.shop = function(ui, stage, data, handle)
 		table.clear(cards)
 		local order = 0
 		for _, it in products do
-			if shown == "All" or it.category == shown then
+			if squash(shown) == "all" or (it.category ~= nil and squash(it.category) == squash(shown)) then
 				order += 1
 				local rc = th.rarity[it.rarity or "common"] or th.rarity.common
 				local card: any = make("Frame", {
@@ -1767,23 +2763,50 @@ SCREENS.shop = function(ui, stage, data, handle)
 				local ic = ui:Icon(pic, it.icon or "gift", { size = iconPx })
 				ic.AnchorPoint = Vector2.new(0.5, 0.5)
 				ic.Position = UDim2.fromScale(0.5, 0.52)
+				-- rarity chip (top left) and an optional ribbon such as "NEW" or "-20%" (top right corner)
+				local chip: any = make("Frame", {
+					Name = "Rarity", BackgroundColor3 = rc, BorderSizePixel = 0, Position = UDim2.fromOffset(6, 8),
+					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), ZIndex = 2, Active = false,
+				}, pic)
+				corner(chip, 8)
+				pad(chip, 6, 0, 6, 0)
+				label(ui, chip, string.upper(it.rarity or "common"), {
+					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), FontFace = th.fontBold, TextSize = 11,
+					TextColor3 = th.ink, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 2,
+				})
+				if it.badge then
+					local tag: any = make("Frame", {
+						Name = "Ribbon", BackgroundColor3 = th.danger, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, 4, 0, 6), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22),
+						ZIndex = 6, Rotation = 8, Active = false,
+					}, card)
+					corner(tag, 6)
+					stroke(tag, if th.name == "cartoon-outline" then th.strokeColor else Color3.new(1, 1, 1), 2, if th.name == "cartoon-outline" then 0 else 0.3)
+					pad(tag, 8, 0, 8, 0)
+					local tl = label(ui, tag, string.upper(tostring(it.badge)), {
+						AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), FontFace = th.fontBold, TextSize = 13,
+						TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6,
+					})
+					make("UIStroke", { Color = darken(th.danger, 0.5), Thickness = 1.5 }, tl)
+				end
 				label(ui, card, it.name or "", { Name = "ItemName", Position = UDim2.fromOffset(8, picH + 14), Size = UDim2.new(1, -16, 0, 20), FontFace = th.fontBold, TextSize = th.sizeBody - 1, TextColor3 = th.fieldText, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
 				local pr = make("Frame", { Name = "Price", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, picH + 36), Size = UDim2.new(1, 0, 0, 20) }, card)
 				local pl = list(pr, false, 5)
 				pl.HorizontalAlignment = Enum.HorizontalAlignment.Center
 				pl.VerticalAlignment = Enum.VerticalAlignment.Center
-				ui:Icon(pr, "coin", { size = 18 })
-				label(ui, pr, tostring(it.price or 0), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), FontFace = th.fontBold, TextColor3 = if coins >= (it.price or 0) then th.fieldText else th.danger, LayoutOrder = 2 })
+				local free = (it.price or 0) <= 0
+				if not free then ui:Icon(pr, currency, { size = 18 }) end
+				label(ui, pr, if free then "FREE" else commas(it.price or 0), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), FontFace = th.fontBold, TextColor3 = if coins >= (it.price or 0) then th.fieldText else th.danger, LayoutOrder = 2 })
 				local owned = it.owned == true
 				cards[it.id or tostring(order)] = ui:Button(card, {
-					text = if owned then "Owned" else "Buy", icon = if owned then "check" else nil, variant = "primary", disabled = owned,
+					text = if owned then "Owned" else "Buy", icon = if owned then "check" else nil, variant = "success", disabled = owned,
 					position = UDim2.new(0, 8, 1, -8), anchor = Vector2.new(0, 1), size = UDim2.new(1, -16, 0, 50), name = "Buy",
 					onClick = function() buy(it) end,
 				})
 			end
 		end
 	end
-	local tabBar = ui:TabBar(body, { tabs = tabs, onChange = function(_, name) shown = name; build() end })
+	local tabBar = if tabs then ui:TabBar(body, { tabs = tabs, onChange = function(_, name) shown = name; build() end }) else nil
 	build()
 	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 	refit()
@@ -1793,15 +2816,15 @@ end
 SCREENS.settings = function(ui, stage, data, handle)
 	local th = themeOf(ui)
 	local toggles: { { [string]: any } } = pick(data, "toggles", {
-		{ id = "music", label = "Music", value = true }, { id = "sfx", label = "Sound effects", value = true },
-		{ id = "vibration", label = "Vibration", value = false }, { id = "shadows", label = "Shadows", value = true },
+		{ id = "music", label = "Music", value = true, icon = "music" }, { id = "sfx", label = "Sound effects", value = true, icon = "sound" },
+		{ id = "vibration", label = "Vibration", value = false, icon = "bolt" }, { id = "shadows", label = "Shadows", value = true, icon = "star" },
 	})
 	local sliders: { { [string]: any } } = pick(data, "sliders", {
-		{ id = "volume", label = "Master volume", min = 0, max = 100, value = 70, step = 5 },
-		{ id = "sens", label = "Sensitivity", min = 1, max = 10, value = 5, step = 1 },
-		{ id = "fov", label = "Field of view", min = 50, max = 110, value = 70, step = 5 },
+		{ id = "volume", label = "Master volume", min = 0, max = 100, value = 70, step = 5, icon = "sound" },
+		{ id = "sens", label = "Sensitivity", min = 1, max = 10, value = 5, step = 1, icon = "gear" },
+		{ id = "fov", label = "Field of view", min = 50, max = 110, value = 70, step = 5, icon = "pin" },
 	})
-	local win = ui:Window(stage, { title = pick(data, "title", "Settings"), maxSize = Vector2.new(620, 600), onClose = data.onClose or function() handle.Destroy() end })
+	local win = ui:Window(stage, { title = pick(data, "title", "Settings"), icon = "gear", maxSize = Vector2.new(620, 600), onClose = closer(data, handle) })
 	local scroll: any = make("ScrollingFrame", {
 		Name = "Rows", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -(MIN_TOUCH + 4 + 12)), CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent, ElasticBehavior = Enum.ElasticBehavior.Never,
@@ -1834,10 +2857,41 @@ SCREENS.settings = function(ui, stage, data, handle)
 		})
 	end
 	local widgets: { [string]: any } = {}
+	-- every option sits on its own soft strip, with its icon when the data gives one
+	local cartoon = th.name == "cartoon-outline"
+	local anyIcon = false
+	for _, r in toggles do
+		anyIcon = anyIcon or r.icon ~= nil
+	end
+	for _, r in sliders do
+		anyIcon = anyIcon or r.icon ~= nil
+	end
+	local function strip(r: { [string]: any }, h: number): (any, number)
+		local f: any = make("Frame", {
+			Name = "Row_" .. tostring(r.id), BackgroundColor3 = if cartoon then Color3.new(1, 1, 1) else th.field,
+			BackgroundTransparency = if cartoon then 0.35 elseif th.name == "glass" then 0.72 else 0.45,
+			BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, h), LayoutOrder = nextOrder(),
+		}, scroll)
+		corner(f, th.radius)
+		pad(f, 12, 0, 10, 0)
+		if not anyIcon then
+			return f, 0
+		end
+		if r.icon then
+			ui:Icon(f, tostring(r.icon), { size = 24, position = UDim2.new(0, 0, 0.5, 0), anchor = Vector2.new(0, 0.5) })
+		else
+			local dot = make("Frame", {
+				Name = "Dot", BackgroundColor3 = th.accent, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(8, 8),
+			}, f)
+			corner(dot, 4)
+		end
+		return f, 34
+	end
 	header("Sound and feel")
 	for _, t in toggles do
-		local row = make("Frame", { Name = "Row_" .. t.id, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 50), LayoutOrder = nextOrder() }, scroll)
-		label(ui, row, t.label, { Size = UDim2.new(1, -72, 1, 0) })
+		local row, x = strip(t, 52)
+		label(ui, row, t.label, { Position = UDim2.fromOffset(x, 0), Size = UDim2.new(1, -72 - x, 1, 0) })
 		widgets[t.id] = ui:Toggle(row, {
 			value = t.value, anchor = Vector2.new(1, 0.5), position = UDim2.new(1, 0, 0.5, 0),
 			onChange = function(v) if data.onChange then data.onChange(t.id, v) end end, name = "Toggle_" .. t.id,
@@ -1845,8 +2899,8 @@ SCREENS.settings = function(ui, stage, data, handle)
 	end
 	header("Controls")
 	for _, s in sliders do
-		local row = make("Frame", { Name = "Row_" .. s.id, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 52), LayoutOrder = nextOrder() }, scroll)
-		label(ui, row, s.label, { Size = UDim2.new(0.34, 0, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+		local row, x = strip(s, 56)
+		label(ui, row, s.label, { Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0.34, -x, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
 		local val = label(ui, row, tostring(s.value), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 44, 1, 0), TextXAlignment = Enum.TextXAlignment.Right, FontFace = th.fontBold })
 		widgets[s.id] = ui:Slider(row, {
 			min = s.min, max = s.max, value = s.value, step = s.step, position = UDim2.fromScale(0.34, 0), size = UDim2.new(0.66, -50, 1, 0),
@@ -1871,7 +2925,7 @@ SCREENS.settings = function(ui, stage, data, handle)
 			})
 		end,
 	})
-	ui:Button(actions, { text = "Done", icon = "check", size = UDim2.new(0.6, -4, 1, 0), layoutOrder = 2, name = "Done", onClick = data.onClose or function() handle.Destroy() end })
+	ui:Button(actions, { text = "Done", icon = "check", size = UDim2.new(0.6, -4, 1, 0), layoutOrder = 2, name = "Done", onClick = closer(data, handle) })
 	handle.Widgets = widgets
 	widgets.Window = win
 end
@@ -1884,7 +2938,7 @@ SCREENS.hud = function(ui, stage, data, handle)
 	pad(frame, 12, 12, 12, 12)
 	-- top left: level + bars
 	local tl = make("Frame", { Name = "Vitals", BackgroundColor3 = th.panel, BackgroundTransparency = math.max(th.panelTransparency, 0.15), BorderSizePixel = 0, Size = UDim2.new(0.6, 0, 0, 86) }, frame)
-	make("UISizeConstraint", { MaxSize = Vector2.new(280, 86) }, tl)
+	make("UISizeConstraint", { MaxSize = Vector2.new(300, 86) }, tl)
 	skin(ui, tl, { radius = th.panelRadius, stroke = th.panelStroke, strokeTh = th.strokeThickness, strokeTr = th.strokeTransparency, glow = true })
 	pad(tl, 10, 10, 12, 10)
 	local lv = make("Frame", { Name = "Level", BackgroundColor3 = th.accent, BorderSizePixel = 0, Size = UDim2.fromOffset(52, 52), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5) }, tl)
@@ -1893,8 +2947,16 @@ SCREENS.hud = function(ui, stage, data, handle)
 	label(ui, lv, tostring(pick(data, "level", 12)), { TextXAlignment = Enum.TextXAlignment.Center, FontFace = th.fontBold, TextSize = 24, TextColor3 = th.ink })
 	local bars = make("Frame", { Name = "Bars", BackgroundTransparency = 1, Position = UDim2.fromOffset(62, 0), Size = UDim2.new(1, -62, 1, 0) }, tl)
 	list(bars, true, 8).VerticalAlignment = Enum.VerticalAlignment.Center
-	local hpBar = ui:ProgressBar(bars, { value = hp / hpMax, color = th.danger, text = `{hp} / {hpMax}`, height = 24, name = "Health" })
-	local enBar = ui:ProgressBar(bars, { value = en / enMax, color = th.accent, text = `{en} / {enMax}`, height = 20, name = "Energy", layoutOrder = 2 })
+	-- each bar gets its icon (heart, bolt) on the left
+	local function vital(name: string, icon: string, v: number, color: Color3, text: string, h: number, order: number): ProgressHandle
+		local row = make("Frame", { Name = name .. "Row", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, h), LayoutOrder = order }, bars)
+		ui:Icon(row, icon, { size = h, position = UDim2.fromScale(0, 0.5), anchor = Vector2.new(0, 0.5) })
+		local pb = ui:ProgressBar(row, { value = v, color = color, text = text, height = h, name = name, size = UDim2.new(1, -(h + 6), 0, h) })
+		pb.Root.Position = UDim2.fromOffset(h + 6, 0)
+		return pb
+	end
+	local hpBar = vital("Health", "heart", hp / math.max(hpMax, 1), th.danger, `{hp} / {hpMax}`, 24, 1)
+	local enBar = vital("Energy", "bolt", en / math.max(enMax, 1), th.accent, `{en} / {enMax}`, 20, 2)
 	-- top right: coins
 	local coins: any = make("Frame", {
 		Name = "Coins", BackgroundColor3 = th.panel, BackgroundTransparency = math.max(th.panelTransparency, 0.15), BorderSizePixel = 0,
@@ -1903,13 +2965,13 @@ SCREENS.hud = function(ui, stage, data, handle)
 	skin(ui, coins, { radius = 22, stroke = th.panelStroke, strokeTh = th.strokeThickness, strokeTr = th.strokeTransparency })
 	pad(coins, 10, 0, 16, 0)
 	list(coins, false, 8).VerticalAlignment = Enum.VerticalAlignment.Center
-	ui:Icon(coins, "coin", { size = 28 })
-	label(ui, coins, string.format("%d", pick(data, "coins", 1250)), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 44), FontFace = th.fontBold, TextSize = th.sizeTitle, LayoutOrder = 2 })
+	ui:Icon(coins, data.currency or "coin", { size = 28 })
+	label(ui, coins, commas(pick(data, "coins", 1250)), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 44), FontFace = th.fontBold, TextSize = th.sizeTitle, LayoutOrder = 2 })
 	-- right: menu buttons
 	local menu = make("Frame", { Name = "Menu", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(52, 204) }, frame)
 	list(menu, true, 12)
 	local buttons: { [string]: ButtonHandle } = {}
-	for i, name in { "armour", "cart", "gear" } do
+	for i, name in { "backpack", "cart", "gear" } do
 		buttons[name] = ui:IconButton(menu, { icon = name, size = UDim2.fromOffset(52, 56), layoutOrder = i, name = "Menu_" .. name, variant = if name == "gear" then "secondary" else "primary", onClick = if data.onMenu then function() data.onMenu(name) end else nil })
 	end
 	-- bottom: hotbar
@@ -1933,9 +2995,363 @@ SCREENS.confirm = function(ui, stage, data, handle)
 	local d = ui:ConfirmDialog(stage, {
 		title = pick(data, "title", "Delete this item?"), message = pick(data, "message", "The Ion Blade will be removed from your inventory. This cannot be undone."),
 		confirmText = pick(data, "confirmText", "Delete"), cancelText = pick(data, "cancelText", "Keep it"), danger = pick(data, "danger", true),
-		onConfirm = data.onConfirm, onCancel = data.onCancel,
+		icon = data.icon,
+		-- the answer closes the whole screen (and its blur), then tells the game
+		onConfirm = function()
+			handle.Destroy()
+			if data.onConfirm then
+				data.onConfirm()
+			end
+		end,
+		onCancel = function()
+			handle.Destroy()
+			if data.onCancel then
+				data.onCancel()
+			end
+		end,
 	})
 	handle.Widgets = { Dialog = d }
+end
+
+-- Daily rewards: one card per day, today's card is lit, one Claim button.
+SCREENS.rewards = function(ui, stage, data, handle)
+	local th = themeOf(ui)
+	local cartoon = th.name == "cartoon-outline"
+	local rewards: { ItemData } = pick(data, "rewards", {
+		{ name = "100 Coins", icon = "coin", count = 100 }, { name = "250 Coins", icon = "coin", count = 250 },
+		{ name = "5 Gems", icon = "crystal", count = 5, rarity = "rare" }, { name = "Lucky Potion", icon = "potion-green", rarity = "uncommon" },
+		{ name = "500 Coins", icon = "coin", count = 500, rarity = "rare" }, { name = "Golden Key", icon = "key", rarity = "epic" },
+		{ name = "Mega Chest", icon = "chest", rarity = "legendary" },
+	})
+	if #rewards == 0 then
+		rewards = { { name = "Reward", icon = "gift" } }
+	end
+	local n = #rewards
+	local day = math.clamp(math.floor(pick(data, "day", math.min(3, n))), 1, n)
+	local claimed = math.clamp(math.floor(pick(data, "claimed", day - 1)), 0, n)
+	local nextIn: number? = data.nextIn
+	local win = ui:Window(stage, { title = pick(data, "title", "Daily Rewards"), icon = "gift", maxSize = Vector2.new(760, 560), onClose = closer(data, handle) })
+	local body = win.Body
+	local FOOT = MIN_TOUCH + 4 + 3
+	local grid: any = make("Frame", { Name = "Days", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -(FOOT + 10)) }, body)
+	local cards: { any } = {}
+	for i, it in rewards do
+		local rc = th.rarity[it.rarity or "common"] or th.rarity.common
+		local big = i == n and n > 1
+		local card: any = make("Frame", { Name = "Day" .. i, BackgroundColor3 = th.field, BackgroundTransparency = th.fieldTransparency, BorderSizePixel = 0 }, grid)
+		skin(ui, card, { radius = th.radius + 2, stroke = th.slotStroke, strokeTh = if cartoon then 3 else 1.5, strokeTr = 0.25, glow = true })
+		local tint = make("Frame", { Name = "Tint", BackgroundColor3 = rc, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Active = false }, card)
+		corner(tint, th.radius + 2)
+		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, if big then 0.35 else 0.6) }) }, tint)
+		label(ui, card, `DAY {i}`, {
+			Name = "Day", Position = UDim2.fromOffset(4, 6), Size = UDim2.new(1, -8, 0, 18), FontFace = th.fontBold,
+			TextSize = th.sizeSmall, TextColor3 = th.fieldTextDim, TextXAlignment = Enum.TextXAlignment.Center,
+		})
+		local ic = ui:Icon(card, it.icon or "gift", { size = 48 })
+		ic.AnchorPoint = Vector2.new(0.5, 0.5)
+		ic.Position = UDim2.fromScale(0.5, 0.5)
+		ic.Size = UDim2.fromScale(if big then 0.5 else 0.44, if big then 0.5 else 0.44)
+		label(ui, card, if it.count and it.count > 1 then commas(it.count) else (it.name or ""), {
+			Name = "Amount", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 1, -6), Size = UDim2.new(1, -8, 0, 20),
+			FontFace = th.fontBold, TextSize = th.sizeBody, TextColor3 = th.fieldText, TextXAlignment = Enum.TextXAlignment.Center,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		})
+		local dim = make("Frame", { Name = "Dim", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 4, Active = false }, card)
+		corner(dim, th.radius + 2)
+		local check: any = make("Frame", { Name = "Check", BackgroundColor3 = th.success, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(36, 36), ZIndex = 5, Active = false }, card)
+		corner(check, 18)
+		stroke(check, th.ink, 2, 0)
+		local mark = ui:Icon(check, "check", { size = 22, color = th.ink })
+		mark.AnchorPoint = Vector2.new(0.5, 0.5)
+		mark.Position = UDim2.fromScale(0.5, 0.5)
+		-- the glyph stays above the badge even in a ScreenGui with Global ZIndex
+		for _, d in mark:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 6
+			end
+		end
+		mark.ZIndex = 6
+		cards[i] = card
+	end
+	local foot: any = make("Frame", { Name = "Footer", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, FOOT) }, body)
+	local note = label(ui, foot, "", { Name = "Note", Size = UDim2.new(0.55, -8, 1, 0), TextColor3 = th.textDim, TextSize = th.sizeSmall, TextWrapped = true })
+	local claimBtn: ButtonHandle
+	local function hms(s: number): string
+		local t = math.max(math.floor(s), 0)
+		return string.format("%02d:%02d:%02d", t // 3600, (t % 3600) // 60, t % 60)
+	end
+	local function paint()
+		for i, card in cards do
+			local state = if i <= claimed then "claimed" elseif i == day then "today" else "later"
+			card:SetAttribute("State", state)
+			local s: any = card:FindFirstChildOfClass("UIStroke")
+			if s then
+				s.Color = if state == "today" then (if cartoon then th.success else th.accent) else th.slotStroke
+				s.Thickness = if state == "today" then (if cartoon then 4 else 3) else (if cartoon then 3 else 1.5)
+				s.Transparency = if state == "today" then 0 else 0.25
+			end
+			local g: any = card:FindFirstChild("Glow")
+			if g then
+				g.Visible = state == "today"
+			end
+			card.Dim.Visible = state == "claimed"
+			card.Check.Visible = state == "claimed"
+			card.Day.Text = if state == "today" then "TODAY" else `DAY {i}`
+			card.Day.TextColor3 = if state == "today" then (if cartoon then th.success else th.accent) else th.fieldTextDim
+		end
+		local done = claimed >= day
+		claimBtn.SetDisabled(done)
+		claimBtn.SetText(if done then "Claimed" else "Claim")
+		local nextOne = rewards[day + 1]
+		note.Text = if not done then `Day {day} is ready. Claim it!`
+			elseif nextIn then `Next reward in {hms(nextIn)}`
+			elseif nextOne then `Come back tomorrow for {nextOne.name or "the next reward"}!`
+			else "You claimed every reward!"
+	end
+	claimBtn = ui:Button(foot, {
+		text = "Claim", icon = "gift", variant = "success", name = "Claim", anchor = Vector2.new(1, 0),
+		position = UDim2.fromScale(1, 0), size = UDim2.new(0.45, 0, 1, 0),
+		onClick = function()
+			if claimed >= day then
+				return
+			end
+			claimed = day
+			paint()
+			if data.onClaim then
+				data.onClaim(day, rewards[day])
+			end
+		end,
+	})
+	paint()
+	if nextIn then
+		local t0, base = os.clock(), nextIn
+		task.spawn(function()
+			while foot.Parent do
+				task.wait(1)
+				nextIn = math.max(base - (os.clock() - t0), 0)
+				if foot.Parent and claimed >= day then
+					note.Text = `Next reward in {hms(nextIn :: number)}`
+				end
+			end
+		end)
+	end
+	-- 4 columns (3 on narrow screens); the last day fills the rest of its row
+	local function relayout()
+		local w, h = grid.AbsoluteSize.X, grid.AbsoluteSize.Y
+		if w <= 0 or h <= 0 then
+			return
+		end
+		local cols = math.min(if w >= 520 then 4 else 3, n)
+		local rows = math.ceil(n / cols)
+		local gap = 10
+		local cw = (w - gap * (cols - 1)) / cols
+		local ch = math.min((h - gap * (rows - 1)) / rows, cw * 1.3)
+		local y0 = math.max((h - (ch * rows + gap * (rows - 1))) / 2, 0)
+		for i, card in cards do
+			local r, c = (i - 1) // cols, (i - 1) % cols
+			local span = if i == n then cols - c else 1
+			card.Position = UDim2.fromOffset(math.floor(c * (cw + gap)), math.floor(y0 + r * (ch + gap)))
+			card.Size = UDim2.fromOffset(math.floor(cw * span + gap * (span - 1)), math.floor(ch))
+		end
+	end
+	onSize(ui, grid, relayout)
+	handle.Widgets = { Window = win, Cards = cards, Claim = claimBtn }
+end
+
+-- Quests: rows with an icon, progress bar, reward and a Claim button.
+SCREENS.quests = function(ui, stage, data, handle)
+	local th = themeOf(ui)
+	local cartoon = th.name == "cartoon-outline"
+	local quests: { { [string]: any } } = data.quests or normalizeQuests({
+		{ name = "Collect 50 coins", description = "Pick up coins anywhere in the world.", progress = 50, goal = 50, reward = 100, category = "Daily" },
+		{ name = "Defeat 10 enemies", description = "Any enemy counts.", progress = 6, goal = 10, reward = 250, category = "Daily", icon = "sword" },
+		{ name = "Open 3 chests", description = "Chests hide in every zone.", progress = 1, goal = 3, reward = 150, category = "Daily" },
+		{ name = "Hatch 5 eggs", description = "Eggs from any zone count.", progress = 5, goal = 5, reward = 500, category = "Weekly", claimed = true },
+		{ name = "Play for 60 minutes", progress = 35, goal = 60, reward = 400, category = "Weekly", icon = "clock" },
+		{ name = "Win 3 rounds", description = "Finish first in a round.", progress = 0, goal = 3, reward = 750, category = "Weekly" },
+	})
+	local currency: string = data.currency or "coin"
+	local tabs: { string }? = data.tabs or deriveTabs(quests :: any)
+	local win = ui:Window(stage, { title = pick(data, "title", "Quests"), icon = "scroll", maxSize = Vector2.new(720, 600), onClose = closer(data, handle) })
+	local body = win.Body
+	local top = if tabs then MIN_TOUCH + 8 else 0
+	local scroll: any = make("ScrollingFrame", {
+		Name = "QuestList", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 0, 1, -top),
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, ScrollBarImageColor3 = th.accent,
+		ElasticBehavior = Enum.ElasticBehavior.Never, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+	}, body)
+	pad(scroll, 2, 2, 6, 6)
+	list(scroll, true, 8)
+	local shown = if tabs then tabs[1] else "All"
+	local buttons: { [string]: ButtonHandle } = {}
+	local narrow = false
+	local build: () -> ()
+	local function claim(q: { [string]: any })
+		if q.claimed or q.progress < q.goal then
+			return
+		end
+		q.claimed = true
+		if data.onClaim then
+			data.onClaim(q)
+		end
+		build()
+	end
+	build = function()
+		for _, c in scroll:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		table.clear(buttons)
+		local order = 0
+		local rightW = if narrow then 96 else 128
+		local wellW = if narrow then 44 else 56
+		local midX = wellW + 22
+		for _, q in quests do
+			if squash(shown) == "all" or (q.category ~= nil and squash(q.category) == squash(shown)) then
+				order += 1
+				local done = q.progress >= q.goal
+				local ready = done and not q.claimed
+				local row: any = make("Frame", {
+					Name = "Quest_" .. q.id, BackgroundColor3 = if cartoon then Color3.new(1, 1, 1) else th.field,
+					BackgroundTransparency = if cartoon then 0.35 elseif th.name == "glass" then 0.72 else 0.45,
+					BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 84), LayoutOrder = order,
+				}, scroll)
+				skin(ui, row, {
+					radius = th.radius + 2, stroke = if ready then (if cartoon then th.success else th.accent) else th.slotStroke,
+					strokeTh = if ready then 2 else 1, strokeTr = if ready then 0 else 0.5,
+				})
+				local well: any = make("Frame", {
+					Name = "IconWell", BackgroundColor3 = darken(th.field, 0.25), BackgroundTransparency = math.max(th.fieldTransparency - 0.1, 0),
+					BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(wellW, wellW),
+				}, row)
+				corner(well, th.radius)
+				local ic = ui:Icon(well, q.icon, { size = math.floor(wellW * 0.64) })
+				ic.AnchorPoint = Vector2.new(0.5, 0.5)
+				ic.Position = UDim2.fromScale(0.5, 0.5)
+				local mid = make("Frame", { Name = "Text", BackgroundTransparency = 1, Position = UDim2.fromOffset(midX, 8), Size = UDim2.new(1, -(midX + rightW + 22), 1, -16) }, row)
+				label(ui, mid, q.name, { Name = "QuestName", Size = UDim2.new(1, 0, 0, 22), FontFace = th.fontBold, TextSize = th.sizeBody, TextTruncate = Enum.TextTruncate.AtEnd })
+				if q.description then
+					label(ui, mid, q.description, {
+						Name = "Desc", Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 18), FontFace = th.fontRegular,
+						TextSize = th.sizeSmall, TextColor3 = th.textDim, TextTruncate = Enum.TextTruncate.AtEnd,
+					})
+				end
+				local bar = ui:ProgressBar(mid, {
+					value = q.progress / q.goal, color = if done then th.success else th.accent,
+					text = `{commas(q.progress)} / {commas(q.goal)}`, height = 20, name = "Progress",
+				})
+				bar.Root.AnchorPoint = Vector2.new(0, 1)
+				bar.Root.Position = UDim2.fromScale(0, 1)
+				local right = make("Frame", { Name = "Right", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(rightW, 70) }, row)
+				if q.reward then
+					local chip = make("Frame", { Name = "Reward", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22) }, right)
+					local cl = list(chip, false, 4)
+					cl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+					cl.VerticalAlignment = Enum.VerticalAlignment.Center
+					ui:Icon(chip, currency, { size = 18 })
+					label(ui, chip, "+" .. commas(q.reward), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), FontFace = th.fontBold, TextSize = th.sizeBody - 1, LayoutOrder = 2 })
+				end
+				buttons[q.id] = ui:Button(right, {
+					text = if q.claimed then "Claimed" elseif done then "Claim" else `{math.floor(q.progress / q.goal * 100)}%`,
+					icon = if q.claimed then "check" else nil, variant = if ready then "success" else "secondary",
+					disabled = not ready, anchor = Vector2.new(0, 1), position = UDim2.fromScale(0, 1),
+					size = UDim2.new(1, 0, 0, MIN_TOUCH), name = "Claim", onClick = function() claim(q) end,
+				})
+			end
+		end
+	end
+	local tabBar = if tabs then ui:TabBar(body, { tabs = tabs, onChange = function(_, name) shown = name; build() end }) else nil
+	onSize(ui, scroll, function()
+		local now = scroll.AbsoluteSize.X > 0 and scroll.AbsoluteSize.X < 440
+		if now ~= narrow or #scroll:GetChildren() <= 2 then
+			narrow = now
+			build()
+		end
+	end)
+	handle.Widgets = { Window = win, Tabs = tabBar, Buttons = buttons, Claim = claim }
+end
+
+-- Pause menu: a column of big buttons (two columns on short screens).
+SCREENS.pause = function(ui, stage, data, handle)
+	local names: { string } = pick(data, "buttons", { "Resume", "Settings", "Shop", "Help", "Leave" })
+	local ICON_FOR: { [string]: string } = {
+		resume = "play", play = "play", continue = "play", settings = "gear", options = "gear", shop = "cart", store = "cart",
+		help = "question", leave = "exit", quit = "exit", exit = "exit", inventory = "backpack", home = "home", lobby = "home",
+	}
+	local function isLeave(key: string): boolean
+		return key == "leave" or key == "quit" or key == "exit"
+	end
+	local function resume()
+		handle.Close()
+		if data.onResume then
+			data.onResume()
+		end
+		if data.onClose then
+			data.onClose()
+		end
+	end
+	local win = ui:Window(stage, {
+		title = pick(data, "title", "Paused"), icon = "pause", size = UDim2.new(0.86, 0, 0, 400),
+		minSize = Vector2.new(260, 200), maxSize = Vector2.new(420, 600), onClose = resume,
+	})
+	local stack: any = make("Frame", { Name = "Buttons", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, win.Body)
+	local grid: any = make("UIGridLayout", {
+		CellPadding = UDim2.fromOffset(10, 10), CellSize = UDim2.new(1, 0, 0, 56), SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center,
+	}, stack)
+	local widgets: { [string]: ButtonHandle } = {}
+	for i, name in names do
+		local key = squash(name)
+		widgets[name] = ui:Button(stack, {
+			text = name, icon = ICON_FOR[key] or resolveIcon(name) or guessIcon(name),
+			variant = if i == 1 then "primary" elseif isLeave(key) then "danger" else "secondary",
+			layoutOrder = i, name = "Button_" .. key,
+			onClick = function()
+				if data.onButton then
+					data.onButton(name)
+				end
+				if key == "resume" or key == "play" or key == "continue" then
+					resume()
+				elseif isLeave(key) then
+					ui:ConfirmDialog(stage, {
+						title = "Leave the game?", message = "Are you sure you want to leave?", confirmText = "Leave",
+						cancelText = "Stay", danger = true, icon = "exit", onConfirm = data.onLeave,
+					})
+				elseif (key == "settings" or key == "options") and data.onSettings then
+					data.onSettings()
+				elseif (key == "shop" or key == "store") and data.onShop then
+					data.onShop()
+				elseif key == "help" and data.onHelp then
+					data.onHelp()
+				end
+			end,
+		})
+	end
+	-- the window fits its buttons; short screens (landscape phones) get two columns
+	local root: any = win.Root
+	local limit: any = root:FindFirstChildOfClass("UISizeConstraint")
+	local function fit()
+		local ph = stage.AbsoluteSize.Y
+		if ph <= 0 then
+			return
+		end
+		local count = math.max(#names, 1)
+		local short = ph < 460
+		local cols = if short and count > 2 then 2 else 1
+		local rows = math.ceil(count / cols)
+		local chrome = if short then 70 else 82
+		local want = math.min(chrome + 12 + rows * 56 + (rows - 1) * 10, math.floor(ph * 0.94))
+		root.Size = UDim2.new(if cols == 2 then 0.9 else 0.86, 0, 0, want)
+		if limit then
+			limit.MaxSize = Vector2.new(if cols == 2 then 600 else 420, 600)
+			limit.MinSize = Vector2.new(260, math.min(200, want))
+		end
+		local cellH = math.floor((want - chrome - 12 - (rows - 1) * 10) / rows)
+		grid.CellSize = UDim2.new(1 / cols, if cols == 2 then -5 else 0, 0, math.clamp(cellH, MIN_TOUCH, 56))
+	end
+	onSize(ui, stage, fit)
+	handle.Widgets = { Window = win, Buttons = widgets }
 end
 
 ----------------------------------------------------------------------
@@ -1944,20 +3360,52 @@ end
 
 export type MountOptions = {
 	theme: (string | Theme)?, -- default "flat-modern"
-	screen: string?, -- shop | inventory | settings | hud | confirm (default "inventory")
+	screen: string?, -- shop | inventory | settings | hud | confirm | rewards | quests | pause (default "inventory")
 	data: Data?,
 	backdrop: boolean?, -- paint a theme background behind the screen (default false)
+	dim: boolean?, -- darken the game behind a menu (default true, PlayerGui only)
+	blur: boolean?, -- blur the 3D view behind a menu (default true, PlayerGui only)
+	animate: boolean?, -- short open and close pop (default true)
 	displayOrder: number?,
 	name: string?,
 }
 
+local MOUNT_KEYS: { [string]: string } = {
+	theme = "theme", style = "theme", skin = "theme", screen = "screen", template = "screen", page = "screen",
+	data = "data", content = "data", props = "data", backdrop = "backdrop", background = "backdrop",
+	dim = "dim", blur = "blur", animate = "animate", animation = "animate", displayorder = "displayOrder", name = "name",
+}
+
 function Kit.mount(parent: Instance, opts: MountOptions?): Handle
-	local o: MountOptions = opts or {}
-	local screen = o.screen or "inventory"
+	if typeof(parent) ~= "Instance" then
+		error(`UIForgerKit.mount: the first argument must be a PlayerGui or a GuiObject, got {typeof(parent)}`, 2)
+	end
+	local o: { [string]: any } = {}
+	local extra: { [string]: any } = {}
+	for k, v in (opts or {}) :: any do
+		local canon = MOUNT_KEYS[squash(tostring(k))]
+		if canon then
+			o[canon] = v
+		else
+			extra[tostring(k)] = v
+		end
+	end
+	local screen = resolveName("screen", o.screen or "inventory", SCREEN_ALIASES, Kit.screens)
 	local build = SCREENS[screen]
 	if not build then
 		error(`UIForgerKit: unknown screen "{screen}". Use one of: {table.concat(Kit.screens, ", ")}`, 2)
 	end
+	-- data keys written straight into the options still count as data
+	local rawData: any = o.data
+	if next(extra) then
+		rawData = if typeof(rawData) == "table" then table.clone(rawData) else {}
+		for k, v in extra do
+			if rawData[k] == nil then
+				rawData[k] = v
+			end
+		end
+	end
+	local data = normalizeData(screen, rawData)
 	local ui = Kit.new(o.theme or "flat-modern")
 	local gui: Instance
 	local stage: any
@@ -1979,15 +3427,66 @@ function Kit.mount(parent: Instance, opts: MountOptions?): Handle
 		local bg = make("Frame", { Name = "Backdrop", BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false }, stage)
 		make("UIGradient", { Color = ColorSequence.new(ui.theme.backdrop, ui.theme.backdropEnd), Rotation = 125 }, bg)
 	end
+	-- Menus over the game get a dimmed backdrop and a blurred 3D view
+	-- (PlayerGui only; dim = false or blur = false turn them off).
+	local modal = screen ~= "hud" and not parent:IsA("GuiObject") and not o.backdrop
+	local scrim: any = nil
+	local blur: any = nil
+	if modal and o.dim ~= false and screen ~= "confirm" then
+		local th = ui.theme
+		scrim = make("ScreenGui", {
+			Name = gui.Name .. "_Dim", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None,
+			DisplayOrder = (o.displayOrder or 10) - 1,
+		}, nil)
+		make("Frame", {
+			Name = "Dim", BorderSizePixel = 0, Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = if th.name == "glass" then darken(th.backdrop, 0.6) else darken(th.backdropEnd, 0.88),
+			BackgroundTransparency = if th.name == "glass" then 0.35 else 0.45,
+		}, scrim)
+		scrim.Parent = parent
+	end
+	local camera = workspace.CurrentCamera
+	if modal and o.blur ~= false and camera then
+		blur = make("BlurEffect", { Name = "UIForgerBlur", Size = 12 }, camera)
+	end
+	local pop: UIScale? = nil
+	local closing = false
 	local handle: Handle
 	handle = {
 		Gui = gui, Stage = stage, UI = ui, Screen = screen, Theme = ui.theme, Widgets = {},
 		Destroy = function()
 			ui:Destroy()
 			if gui.Parent then gui:Destroy() end
+			if scrim then scrim:Destroy() end
+			if blur then blur:Destroy() end
+		end,
+		Close = function()
+			if closing then
+				return
+			end
+			closing = true
+			local p = pop
+			if p and p.Parent then
+				tween(p, { Scale = 0.9 }, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In))
+				task.delay(0.12, handle.Destroy)
+			else
+				handle.Destroy()
+			end
 		end,
 	}
-	build(ui, stage, o.data or {}, handle)
+	build(ui, stage, data, handle)
+	-- open with a short pop of the window (not for the HUD, not with reduced motion)
+	local reduced = false
+	pcall(function()
+		reduced = GuiService.ReducedMotionEnabled
+	end)
+	local w: any = handle.Widgets.Window or (handle.Widgets.Dialog and handle.Widgets.Dialog.Window)
+	if o.animate ~= false and not reduced and w and w.Root then
+		local p = make("UIScale", { Scale = 0.9 }, w.Root)
+		pop = p
+		ui.pop = p
+		tween(p, { Scale = 1 }, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+	end
 	return handle
 end
 
@@ -1998,6 +3497,123 @@ function Kit.demo(screen: string, theme: string?): Handle
 		error("UIForgerKit.demo needs a LocalPlayer (run it from a LocalScript or in a playtest client)", 2)
 	end
 	return Kit.mount(player:WaitForChild("PlayerGui"), { screen = screen, theme = theme or "neon", backdrop = true })
+end
+
+local EXAMPLES: { [string]: string } = {
+	shop = 'coins = 2500, items = { { name = "Speed Boots", price = 400, rarity = "rare", category = "Gear" } }, onBuy = function(item) return true end',
+	inventory = 'items = { { name = "Fire Sword", rarity = "epic", category = "Weapons", equipped = true }, { name = "Health Potion", count = 5 } }, onEquip = function(item, on) end',
+	settings = 'toggles = { { id = "music", label = "Music", value = true } }, sliders = { { id = "volume", label = "Volume", min = 0, max = 100, value = 70 } }, onChange = function(id, value) end',
+	hud = 'health = 80, maxHealth = 100, energy = 40, maxEnergy = 100, level = 7, coins = 1250, hotbar = { "Sword", "Bow", "Health Potion" }',
+	confirm = 'title = "Sell item?", message = "Sell the Fire Sword for 300 coins?", confirmText = "Sell", onConfirm = function() end',
+	rewards = 'day = 3, rewards = { { name = "100 Coins", icon = "coin", count = 100 }, "Lucky Potion", { name = "Mega Chest", rarity = "legendary" } }, onClaim = function(day, reward) end',
+	quests = 'quests = { { name = "Collect 50 coins", progress = 20, goal = 50, reward = 100, category = "Daily" } }, onClaim = function(quest) end',
+	pause = 'buttons = { "Resume", "Settings", "Shop", "Leave" }, onResume = function() end, onLeave = function() end',
+}
+
+-- Prints what the kit understands: themes, screens with their data keys,
+-- item fields, icon names. Topic: "themes", "screens", "items", "icons" or a screen.
+function Kit.describe(topic: string?): string
+	local lines: { string } = {}
+	local function add(s: string)
+		table.insert(lines, s)
+	end
+	local t = if typeof(topic) == "string" then squash(topic) else ""
+	local one = if t ~= "" then SCREEN_ALIASES[t] else nil
+	if t == "" then
+		add("UIForgerKit " .. Kit.Version .. ': Kit.mount(playerGui, { theme = "...", screen = "...", data = { ... } })')
+	end
+	if t == "" or t == "themes" then
+		add("Themes: " .. table.concat(Kit.themeNames, ", ") .. ' (also "cartoon", "flat", "sci-fi", "modern", "glassy" and more)')
+	end
+	if t == "" or t == "screens" or one then
+		add("Screens and their data keys (all optional, defaults included):")
+		for _, s in Kit.screens do
+			if not one or one == s then
+				add(`  {s}: {table.concat(SCREEN_KEYS[s] or {}, ", ")}`)
+				if one then
+					add(`  example data: {EXAMPLES[s] or ""}`)
+				end
+			end
+		end
+	end
+	if t == "" or t == "items" or one == "shop" or one == "inventory" or one == "hud" then
+		add("Item fields: " .. Kit.itemFields .. ". Rarity: " .. table.concat(RARITY_ORDER, ", ") .. ". An item can also be a plain name.")
+	end
+	if t == "" or t == "icons" then
+		add(`Icons ({#Kit.iconNames}): {table.concat(Kit.iconNames, " ")}`)
+		if t == "icons" then
+			local words: { string } = {}
+			for k, v in ICON_ALIASES do
+				if ICONS[v] then
+					table.insert(words, k .. ">" .. v)
+				end
+			end
+			table.sort(words)
+			add("Also understood: " .. table.concat(words, " "))
+			add("A missing icon is guessed from the item name; if nothing fits it shows a gift box and warns once.")
+		else
+			add('Kit.describe("icons") also lists the words that map to icons.')
+		end
+	end
+	if #lines == 0 then
+		add(`Nothing named "{tostring(topic)}". Topics: themes, screens, items, icons, or a screen name.`)
+	end
+	local text = table.concat(lines, "\n")
+	print(text)
+	return text
+end
+
+function UI.describe(_self: UI, topic: string?): string
+	return Kit.describe(topic)
+end
+
+-- Builds every screen in every theme and every icon into a detached frame,
+-- then destroys it all. Returns ok and a short report. Safe in Edit mode.
+function Kit.selfTest(): (boolean, string)
+	local failures: { string } = {}
+	local count = 0
+	local host: any = make("Frame", { Name = "UIForgerSelfTest", Size = UDim2.fromOffset(820, 560) })
+	local function try(name: string, fn: () -> ())
+		count += 1
+		local ok, err = pcall(fn)
+		if not ok then
+			table.insert(failures, `{name}: {tostring(err)}`)
+		end
+	end
+	quiet = true
+	for _, t in Kit.themeNames do
+		for _, s in Kit.screens do
+			try(`{t}/{s}`, function()
+				Kit.mount(host, { theme = t, screen = s, animate = false }).Destroy()
+			end)
+		end
+	end
+	local ui = Kit.new("neon")
+	for _, n in Kit.iconNames do
+		try("icon " .. n, function()
+			ui:Icon(host, n, { size = 32 })
+		end)
+	end
+	ui:Destroy()
+	for k, v in ICON_ALIASES do
+		count += 1
+		if not ICONS[v] then
+			table.insert(failures, `icon word {k} points to a missing icon {v}`)
+		end
+	end
+	try("forgiving data", function()
+		Kit.mount(host, { Theme = "Cartoon", Screen = "Store", animate = false, data = {
+			Coins = "1,200", items = { "Laser Gun", { Name = "Mana Potion", Price = "1.5k", Rarity = "EPIC" }, { name = "Mystery", icon = "nope" } },
+		} }).Destroy()
+	end)
+	quiet = false
+	host:Destroy()
+	local ok = #failures == 0
+	local report = `UIForgerKit {Kit.Version} self-test: {count - #failures} of {count} checks passed`
+	if not ok then
+		report ..= "\n" .. table.concat(failures, "\n")
+	end
+	return ok, report
 end
 
 -- Optional: shrink a block on small screens. `reference` decides the size

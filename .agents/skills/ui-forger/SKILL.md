@@ -1,11 +1,11 @@
 ---
 name: ui-forger
-description: Use when making game UI (HUDs, menus, shops, inventories, buttons, panels, bars, icons) or store art. Default for Roblox is Route C: a Luau ModuleScript that builds polished, themed, responsive UI from code with no images (4 themes, 5 ready screens, 28 icons). Use Route A or B (an image mockup cut into 9-slice PNG pieces, or a code-drawn PNG kit) when the user wants painted image art or another engine (Unity, Godot, Unreal, web). Free tools only.
+description: Use when making game UI (HUDs, menus, shops, inventories, daily rewards, quests, pause menus, buttons, panels, bars, icons) or store art. Default for Roblox is Route C: a Luau ModuleScript that builds finished, themed, responsive UI from code with no images (4 themes, 8 ready screens, 55 icons), installed into Studio in a few copy-paste steps. Use Route A or B (an image mockup cut into 9-slice PNG pieces, or a code-drawn PNG kit) when the user wants painted image art or another engine (Unity, Godot, Unreal, web). Free tools only.
 ---
 
 # UI Forger
 
-Version: 0.4.0 (Route C: Luau UI from code, the default for Roblox)
+Version: 0.5.0 (Route C: Luau UI from code, the default for Roblox)
 
 Goal: game UI that looks hand-made. For Roblox the default is Route C: the whole UI is built from code, no images. The image routes (A, B) stay for painted art and other engines.
 
@@ -21,12 +21,12 @@ Project-wide rules may also live in the project's `AGENTS.md`; follow them if pr
 - To look at `_preview.png`, `_stretch_preview.png` or `compare.png`, open the image if you can; if you cannot view images, ask the user to describe or send them, and say which checks you could not do.
 
 ## C. Route C: Luau code, no images (the default for Roblox)
-Use this unless the user explicitly asks for image art or a non-Roblox engine. It is also the best fit when there is no image tool, the user wants code, or wants it in one shot.
-1. Pick a theme (`neon`, `cartoon-outline`, `glass`, `flat-modern`) and a screen (`shop`, `inventory`, `settings`, `hud`, `confirm`). Ask only if it is unclear.
-2. Copy `luau/UIForgerKit.luau` into the game as a ModuleScript named `UIForgerKit` (install by hand or through the Studio MCP: `references/luau.md`).
-3. From a LocalScript: `Kit.mount(playerGui, { theme = "neon", screen = "shop", data = {...} })`. Change only `data` and the callbacks to fit the user's content; do not rewrite the kit. `Kit.demo("shop", "glass")` shows default content.
-4. Verify by screenshot if Studio is connected (playtest, hide core GUI, `screen_capture` the Client, phone size with the device simulator; exact steps in `references/luau.md`). If Studio is not connected, say plainly that you did not see it on screen.
-5. Never upload, publish or save the place for the user. Remove any test scripts you added. Tell the user the look and the basic widgets are done; buying, equipping and saving are theirs to script. Known limits: `references/luau.md`.
+Use this unless the user asks for image art or another engine. Do not write UI code of your own: the kit already has finished screens. Four steps:
+1. **Pick** the screen: `shop`, `inventory`, `settings`, `hud`, `confirm`, `rewards` (daily), `quests`, `pause`. Pick the theme from the game's style: simulator, tycoon, obby, pets, kids or not told: `cartoon-outline`; sci-fi, shooter, space, tech: `neon`; calm, fantasy, magic, cozy: `glass`; serious, realistic, strategy: `flat-modern`. Ask only if the screen is unclear.
+2. **Install** (Studio MCP): read `luau/install/part1.luau` (in this skill's folder) and send its whole text, unchanged, as the `code` of one `execute_luau` call with `datamodel_type` "Edit". Then part 2, part 3 and so on, in order. Each part prints OK; the last prints `UIForgerKit 0.5.0 OK`. If a part says it was not copied exactly, read it again and send it again. No Studio MCP: the user pastes `luau/UIForgerKit.luau` into a ModuleScript named `UIForgerKit` in ReplicatedStorage.
+3. **Mount**: read `luau/examples/<screen>.client.luau` and create it with `multi_edit`: `file_path` "game.StarterPlayer.StarterPlayerScripts.<Screen>UI", `className` "LocalScript", one edit with an empty `old_string` and the file text as `new_string`. Change only the `THEME` line and the `data` table to fit the game (item names, prices, rarity, category; `icon` is optional and guessed from the name, all names: `Kit.describe("icons")`).
+4. **Check**: `start_stop_play` true; `execute_luau` (`datamodel_type` "Client"): `task.wait(1) game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false)`; `screen_capture` (Client) and look at it; `get_console_output`: fix every `UIForgerKit:` warning in the data; `start_stop_play` false. Without Studio, say plainly that you did not see it.
+Then tell the user: the look and the widgets work (tabs, buy dialog, equip, toggles, claim); real purchases, saving and giving items need their own server code (the recipe marks the spot). Never save, publish or upload the place. API, phone sizes and limits: `references/luau.md`.
 
 ## 0. Ask once, then remember
 - **Engine:** Roblox, Unity, Godot, Unreal, web/HTML, or other (name it). Roblox (or no answer) and no request for image art: use Route C (step C) and skip steps 1 to 5.
@@ -98,7 +98,7 @@ Sizes: relative/anchored layout, aspect-ratio locks, safe areas. Test on the sma
 - Route C: never say a screen looks right without a screenshot of it; say plainly when Studio was not connected.
 
 ## Done checklist
-- [ ] Route C: screenshot checked (or told the user it was not seen), test scripts removed
+- [ ] Route C: last install part printed OK, recipe LocalScript added, screenshot checked (or told the user it was not seen), no warnings left
 - [ ] Mockup and asset sheet approved by the user, one style, no text in the art (forge mode: contact sheet approved, `verify_kit.py` passed)
 - [ ] Pieces named, transparent, 9-slice margins checked by eye, none over 1024 px
 - [ ] Wired into the engine, nothing stretches blurry, works on the smallest screen

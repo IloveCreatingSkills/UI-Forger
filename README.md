@@ -29,9 +29,11 @@ Run them: `python -m unittest discover -s tests/forge`
 
 For Roblox, start here. `skills/ui-forger/luau/UIForgerKit.luau` is one `--!strict` ModuleScript that builds finished UI from Frames, rounded corners, strokes and gradients. No image is made, uploaded or needed, so one prompt can give a working screen.
 
-- 4 themes (`neon`, `cartoon-outline`, `glass`, `flat-modern`, same palettes as Route B), 5 ready screens (`shop`, `inventory`, `settings`, `hud`, `confirm`) with default content, 28 shape-built icons.
+- 4 themes (`neon`, `cartoon-outline`, `glass`, `flat-modern`, same palettes as Route B), 8 ready screens (`shop`, `inventory`, `settings`, `hud`, `confirm`, `rewards`, `quests`, `pause`) with default content, 55 shape-built icons and about 200 words that map to them.
 - Parts with hover/press tweens: window, buttons (primary, secondary, danger), icon button, item slot grid, tabs, progress bar, toggle, slider, stat row, divider, badge, confirm dialog.
 - Scale sizing, size constraints, 44 px touch targets, a wide and a narrow layout, safe-area insets, `destroy()` cleanup.
+- Made for one-prompt use by small models: forgiving names and data (any case, common words, items as plain names, prices as text, icons guessed from item names, one warning per unknown key), `Kit.describe()`, `Kit.selfTest()`, a recipe per screen in `luau/examples/`, and a 7-part install through the Studio MCP (`luau/install/`) where each part checks itself.
+- Menus open with a short pop and dim and blur the game behind them.
 
 ```lua
 local Kit = require(game.ReplicatedStorage.UIForgerKit)
@@ -39,6 +41,8 @@ Kit.mount(playerGui, { theme = "neon", screen = "shop", data = { coins = 900 } }
 ```
 
 Pictures made in a Studio playtest (core GUI shown or cropped): [cartoon inventory](docs/img/luau_cartoon_inventory.jpg), [neon shop](docs/img/luau_neon_shop.jpg), [glass inventory](docs/img/luau_glass_inventory.jpg), [neon inventory on a simulated phone](docs/img/luau_neon_inventory_phone.jpg). Full API, data shapes and the screenshot procedure: [references/luau.md](skills/ui-forger/references/luau.md). Routes A and B below are for painted image art and other engines.
+
+**Not yet blind-tested.** No blind comparison has been run on the Luau route, so it is not known whether judges prefer a small model's screen made with this skill over the same model's screen without it. Version 0.5.0 was installed in Studio and passed its self-test (302 of 302 checks); three of its screens were looked at in a playtest. The pictures above show 0.4.x.
 ## 🛣️ Two routes
 
 | | Route A: image from a generator | Route B: forge with code (no image tool) |
@@ -263,7 +267,7 @@ The four themes: `neon` looks best; `cartoon-outline` is strong but its brown we
 - **Real image-generator art** with Route A. The test sheets are drawn by scripts. Real AI sheets are messier: pieces can touch, shadows can join them, backgrounds are not always flat.
 
 **Known limits of Route C (Luau):**
-- Checked by looking at Studio screenshots (4 themes x 5 screens on a desktop-size view, three screens on a simulated phone) and by reading tween values back in a playtest, not by unit tests. The 22 tests in `tests/luau` only read the files: strict header, no deprecated calls, themes and screens named in the docs exist, versions and mirrors match.
+- 0.4.x was checked by looking at Studio screenshots (4 themes x 5 screens on a desktop-size view, three screens on a simulated phone) and by reading tween values back in a playtest, not by unit tests. 0.5.0 was installed through the 7 parts and passed its self-test in Studio; only the cartoon shop, cartoon rewards and neon quests were looked at. Not blind-tested yet. The 22 tests in `tests/luau` only read the files: strict header, no deprecated calls, themes and screens named in the docs exist, versions and mirrors match.
 - Not tested: real devices, gamepad navigation, real mouse or touch events (the tools cannot send them), older Studio versions. Luau type checking (`--!strict` analysis) was not run.
 - It is shapes and gradients, not painted art; icons are simple; glass has no real blur. It makes the look and widget states, not game logic.
 **Known limits of forge mode:**
