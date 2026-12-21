@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="UI Forger logo: an anvil with a glowing UI plate" width="128">
-
-# UI Forger
+<img src="assets/social_preview.png" alt="UI Forger: an anvil with a glowing UI plate next to the name. Forge, slice and verify game UI. Code or images, no tools to buy." width="720">
 
 **A Claude Code and Codex skill that makes game-ready UI pieces with 9-slice, for any engine: from an image mockup, or drawn with code when you have no image tool.** ✂️
 
