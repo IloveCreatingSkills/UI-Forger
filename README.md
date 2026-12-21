@@ -8,7 +8,7 @@
 ![Codex](https://img.shields.io/badge/Codex-untested-lightgrey)
 ![Python](https://img.shields.io/badge/Python%203-forge%20mode%3A%20stdlib%20only-3776AB)
 
-**317 automated tests (295 for forge mode, 22 static checks for Route C; Python unittest, standard library only). Route C was checked by Studio screenshots, not unit tests; see [Limits](#-limits-and-honesty).**
+**318 automated tests (295 for forge mode, 23 static checks for Route C; Python unittest, standard library only). Route C was checked by Studio screenshots, not unit tests; see [Limits](#-limits-and-honesty).**
 Run them: `python -m unittest discover -s tests/forge`
 
 <p align="center">
@@ -30,7 +30,7 @@ For Roblox, start here. `skills/ui-forger/luau/UIForgerKit.luau` is one `--!stri
 - 4 themes (`neon`, `cartoon-outline`, `glass`, `flat-modern`, same palettes as Route B), 8 ready screens (`shop`, `inventory`, `settings`, `hud`, `confirm`, `rewards`, `quests`, `pause`) with default content, 55 shape-built icons and about 200 words that map to them.
 - Parts with hover/press tweens: window, buttons (primary, secondary, danger), icon button, item slot grid, tabs, progress bar, toggle, slider, stat row, divider, badge, confirm dialog.
 - Scale sizing, size constraints, 44 px touch targets, a wide and a narrow layout, safe-area insets, `destroy()` cleanup.
-- Made for one-prompt use by small models: forgiving names and data (any case, common words, items as plain names, prices as text, icons guessed from item names, one warning per unknown key), `Kit.describe()`, `Kit.selfTest()`, a recipe per screen in `luau/examples/`, and a 7-part install through the Studio MCP (`luau/install/`) where each part checks itself.
+- Aimed at small models: forgiving names and data (any case, common words, items as plain names, prices as text, icons guessed from item names, one warning per unknown key), `Kit.describe()`, `Kit.selfTest()`, a recipe per screen in `luau/examples/`, a model file you insert once in Studio (`luau/UIForgerKit.rbxmx`, Insert from File), and as a fallback a 7-part install through the Studio MCP (`luau/install/`) where each part checks itself. In one early run a small model skipped the 7-part install and wrote the screen by hand, which is why the model file exists.
 - Motion on by default: menus open with a short pop and dim and blur the game behind them, cards and rows pop in one after another, a claimed reward bursts, and the screen's main button pulses gently until it is used. `animate = false` or the player's reduced-motion setting turns it all off.
 
 ```lua
@@ -265,7 +265,7 @@ The four themes: `neon` looks best; `cartoon-outline` is strong but its brown we
 - **Real image-generator art** with Route A. The test sheets are drawn by scripts. Real AI sheets are messier: pieces can touch, shadows can join them, backgrounds are not always flat.
 
 **Known limits of Route C (Luau):**
-- 0.4.x was checked by looking at Studio screenshots (4 themes x 5 screens on a desktop-size view, three screens on a simulated phone) and by reading tween values back in a playtest, not by unit tests. 0.5.0 was installed through the 7 parts and passes its self-test in Studio; all 8 screens were looked at in the 4 themes on a desktop-size view, every screen and theme was checked by script for cut-off buttons and labels on a simulated iPhone in portrait and landscape, and the animations were read back in a playtest. Not blind-tested yet. The 22 tests in `tests/luau` only read the files: strict header, no deprecated calls, themes and screens named in the docs exist, versions and mirrors match.
+- 0.4.x was checked by looking at Studio screenshots (4 themes x 5 screens on a desktop-size view, three screens on a simulated phone) and by reading tween values back in a playtest, not by unit tests. 0.5.0 was installed through the 7 parts and passes its self-test in Studio; all 8 screens were looked at in the 4 themes on a desktop-size view, every screen and theme was checked by script for cut-off buttons and labels on a simulated iPhone in portrait and landscape, and the animations were read back in a playtest. Not blind-tested yet. The 23 tests in `tests/luau` only read the files: strict header, no deprecated calls, themes and screens named in the docs exist, versions and mirrors match.
 - Not tested: real devices, gamepad navigation, real mouse or touch events (the tools cannot send them), older Studio versions. Luau type checking (`--!strict` analysis) was not run.
 - It is shapes and gradients, not painted art; icons are simple; glass has no real blur. It makes the look and widget states, not game logic.
 **Known limits of forge mode:**

@@ -15,7 +15,10 @@ instead of breaking the module. Sending a part twice is harmless.
     python scripts/make_luau_install.py           # write the parts
     python scripts/make_luau_install.py --check   # only compare; exit 1 if out of date
 
-Standard library only. Only skills/ui-forger/luau/install/ is written.
+It also writes skills/ui-forger/luau/UIForgerKit.rbxmx, the same module as a model file the
+user inserts once in Studio (Insert from File), so no code has to pass through a model.
+
+Standard library only. Only that file and skills/ui-forger/luau/install/ are written.
 """
 import argparse
 import os
@@ -25,6 +28,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULE = os.path.join(ROOT, "skills", "ui-forger", "luau", "UIForgerKit.luau")
 OUT = os.path.join(ROOT, "skills", "ui-forger", "luau", "install")
+MODEL = os.path.join(ROOT, "skills", "ui-forger", "luau", "UIForgerKit.rbxmx")
 TARGET = 25000  # bytes of module text per part (part files stay under 30,000 characters)
 
 SIG_LUAU = """local function sig(s: string): string
@@ -160,6 +164,19 @@ def build():
     return {"part%d.luau" % (i + 1): render(i + 1, n, c, full, version) for i, c in enumerate(chunks)}
 
 
+def render_model(text):
+    """A Studio model file holding the kit as a ModuleScript (right-click > Insert from File)."""
+    cdata = text.replace("]]>", "]]]]><![CDATA[>")
+    return ('<roblox version="4">\n'
+            '\t<Item class="ModuleScript" referent="RBX0">\n'
+            '\t\t<Properties>\n'
+            '\t\t\t<string name="Name">UIForgerKit</string>\n'
+            '\t\t\t<ProtectedString name="Source"><![CDATA[' + cdata + ']]></ProtectedString>\n'
+            '\t\t</Properties>\n'
+            '\t</Item>\n'
+            '</roblox>\n')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="only compare, write nothing")
@@ -183,6 +200,14 @@ def main():
             print(("  extra part: " if a.check else "  remove: ") + name)
             if not a.check:
                 os.remove(os.path.join(OUT, name))
+    model = render_model(read_module())
+    current = open(MODEL, encoding="utf-8", newline="").read() if os.path.exists(MODEL) else None
+    if current != model:
+        stale += 1
+        print(("  out of date: " if a.check else "  write: ") + os.path.basename(MODEL))
+        if not a.check:
+            with open(MODEL, "w", encoding="utf-8", newline="") as f:
+                f.write(model)
     sizes = ", ".join("%s %d KB" % (k, len(v.encode("utf-8")) // 1024) for k, v in parts.items())
     print("Parts: %d (%s). %s: %d." % (len(parts), sizes, "Out of date" if a.check else "Changed", stale))
     sys.exit(1 if (a.check and stale) else 0)

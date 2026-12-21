@@ -165,6 +165,14 @@ class SkillFiles(unittest.TestCase):
         self.assertEqual(read(MODULE), read(os.path.join(CODEX, "luau", "UIForgerKit.luau")))
         self.assertTrue(os.path.isfile(os.path.join(CODEX, "luau", "examples", "inventory.client.luau")))
 
+    def test_model_file_holds_the_module(self):
+        import xml.etree.ElementTree as ET
+        for base in (os.path.join(ROOT, "skills", "ui-forger"), CODEX):
+            root = ET.parse(os.path.join(base, "luau", "UIForgerKit.rbxmx")).getroot()
+            props = {p.get("name"): p.text for p in root.find("Item").find("Properties")}
+            self.assertEqual(props["Name"], "UIForgerKit")
+            self.assertEqual(props["Source"], read(os.path.join(base, "luau", "UIForgerKit.luau")))
+
     def test_readme_mentions_route_c(self):
         readme = read(os.path.join(ROOT, "README.md"))
         self.assertIn("Route C", readme)

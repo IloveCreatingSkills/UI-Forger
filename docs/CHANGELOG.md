@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.2 (model file; version number unchanged)
+
+- `luau/UIForgerKit.rbxmx`: insert the kit once with Insert from File instead of sending 7 parts. A small model had skipped the parts and written its screen by hand.
+
 ## v0.5.1 (motion, phones and icons; version number unchanged)
 
 - Motion, on by default and off with `animate = false` or the player's reduced-motion setting: cards, rows and slots pop in one after another when a screen opens; claiming a daily reward or a quest plays a short burst (flash, ring and rays, gone after 0.6 s); the screen's main button (rewards Claim, the first ready quest's Claim, pause Resume) pulses gently until it is hovered, pressed or disabled. Nothing keeps running after `Close()` or `Destroy()`.
