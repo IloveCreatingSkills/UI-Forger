@@ -304,6 +304,8 @@ The four themes: `neon` looks best; `cartoon-outline` is strong but its brown we
 
 ## 🤝 Contributing
 
+**Missing an icon?** [Open an icon request](../../issues/new?template=icon_request.md) and say what it is for.
+
 Issues and pull requests are welcome, especially results from real image-generator sheets and from wiring the pieces into an engine. See [CONTRIBUTING.md](CONTRIBUTING.md) and the templates in `.github/`.
 
 ## 📄 License
