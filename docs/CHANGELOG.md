@@ -3,6 +3,7 @@
 ## v0.5.2 (model file and shop progress bar; version number unchanged)
 
 - Shop: optional `progress` draws a bar under the cards.
+- README: comparison GIF and the result of one small blind test.
 - `luau/UIForgerKit.rbxmx`: insert the kit once with Insert from File instead of sending 7 parts. A small model had skipped the parts and written its screen by hand.
 
 ## v0.5.1 (motion, phones and icons; version number unchanged)

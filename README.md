@@ -12,6 +12,12 @@
 Run them: `python -m unittest discover -s tests/forge`
 
 <p align="center">
+  <img src="docs/img/haiku_compare.gif" alt="The same shop screen prompt given to Claude Haiku twice: without the skill the items are single letters in circles; with UI Forger they have drawn icons, rarity colours and a progress bar" width="820">
+</p>
+
+<sub>Same prompt, Claude Haiku at low effort, one run each, in Roblox Studio. With the skill, the kit was already in the place, and its shop got a progress bar after an earlier run on this same screen lacked one. <a href="#-route-c-luau-code-no-images-default-for-roblox">How it was judged</a>.</sub>
+
+<p align="center">
   <img src="examples/simple-panel/ui_out/_stretch_preview.png" alt="A panel and two buttons cut by UI Forger, each shown at its own size, wide, tall and big, with sharp corners at every size" width="640">
 </p>
 
@@ -40,7 +46,7 @@ Kit.mount(playerGui, { theme = "neon", screen = "shop", data = { coins = 900 } }
 
 Pictures of 0.5.0 from the Studio edit view (no Roblox top bar): [cartoon inventory](docs/img/luau_cartoon_inventory.jpg), [neon shop](docs/img/luau_neon_shop.jpg), [glass inventory](docs/img/luau_glass_inventory.jpg), [neon inventory on a simulated phone](docs/img/luau_neon_inventory_phone.jpg). Full API, data shapes and the screenshot procedure: [references/luau.md](skills/ui-forger/references/luau.md). Routes A and B below are for painted image art and other engines.
 
-**Not yet blind-tested.** No blind comparison has been run on the Luau route, so it is not known whether judges prefer a small model's screen made with this skill over the same model's screen without it. Version 0.5.0 was installed in Studio and passes its self-test (303 of 303 checks); all 8 screens were looked at in the 4 themes, and on a simulated phone in portrait and landscape.
+**One small blind test.** On the shop screen at the top of this page, six Claude Sonnet judges saw the two screenshots without being told which was which, three with each one first. All six preferred the screen made with the skill (mean 3.0 against 2.1 out of 5). This is one pair of pictures, one run each and judges from one model family: one comparison, not proof. Only the pictures were judged, not behaviour or installing, and the judges' shared complaint was the large empty area around the three cards. Version 0.5.0 was installed in Studio and passes its self-test (303 of 303 checks).
 ## 🛣️ Two routes
 
 | | Route A: image from a generator | Route B: forge with code (no image tool) |
@@ -54,7 +60,7 @@ Pictures of 0.5.0 from the Studio edit view (no Roblox top bar): [cartoon invent
 
 ## 🤔 What is this
 
-A skill (version 0.3.0, see [docs/CHANGELOG.md](docs/CHANGELOG.md)) that makes your agent build game UI from pieces that stretch cleanly instead of plain rectangles. Route A starts from an image mockup: a script cuts the art into transparent PNG pieces and finds the 9-slice margins. Route B (forge mode) needs no image at all: a script draws a whole kit from a theme file: 12 components in up to 6 states (button, panel, bars, toggles, slots, input field, plus the 0.3 title plate, icon button, item slot and coin socket) and 22 glyph icons. Either way you end with `ui_kit.json`, which holds ready values for Roblox, Unity, Godot, Unreal, CSS and other engines. Free tools only.
+A skill (version 0.5.0, see [docs/CHANGELOG.md](docs/CHANGELOG.md)) that makes your agent build game UI from pieces that stretch cleanly instead of plain rectangles. Route A starts from an image mockup: a script cuts the art into transparent PNG pieces and finds the 9-slice margins. Route B (forge mode) needs no image at all: a script draws a whole kit from a theme file: 12 components in up to 6 states (button, panel, bars, toggles, slots, input field, plus the 0.3 title plate, icon button, item slot and coin socket) and 22 glyph icons. Either way you end with `ui_kit.json`, which holds ready values for Roblox, Unity, Godot, Unreal, CSS and other engines. Free tools only.
 
 It makes the **look**, not the logic: buttons and menus still need scripting.
 
@@ -246,10 +252,10 @@ The four themes: `neon` looks best; `cartoon-outline` is strong but its brown we
 ## 🔍 Limits and honesty
 
 > [!NOTE]
-> This is an early version (v0.3.0). Here is exactly what was and was not tested.
+> This is an early version (v0.5.0). Here is exactly what was and was not tested.
 
 **Tested:**
-- **Route C: 22 static tests** (python -I -B -m unittest discover -s tests/luau, 22 run, 0 failures, under 1 s on Windows). **Forge mode (Route B): 295 automated tests** (Python `unittest`, standard library only), run with Python 3.13 on Windows: 295 run, 0 failures, 0 errors, about 110 s (the first 219 are the 0.2 tests, 76 are new for 0.3). Command: `python -m unittest discover -s tests/forge`. They cover the PNG reader and writer, the slicer, the compare tool, the four themes, every component in every state, the 22 icons (all four themes, scale 1 and 2, a shrunk-to-32-px coverage check), the four new components, the neon palette, the bridge to `ui_kit.json`, the icon check in `verify_kit.py`, and the command-line tools started as real processes. One test pins the pixels of the 8 original components in the flat-modern, cartoon-outline and glass themes to their 0.2.0 values (neon is excluded because its colours changed).
+- **Route C: 23 static tests** (python -I -B -m unittest discover -s tests/luau, 23 run, 0 failures, under 1 s on Windows). **Forge mode (Route B): 295 automated tests** (Python `unittest`, standard library only), run with Python 3.13 on Windows: 295 run, 0 failures, 0 errors, about 110 s (the first 219 are the 0.2 tests, 76 are new for 0.3). Command: `python -m unittest discover -s tests/forge`. They cover the PNG reader and writer, the slicer, the compare tool, the four themes, every component in every state, the 22 icons (all four themes, scale 1 and 2, a shrunk-to-32-px coverage check), the four new components, the neon palette, the bridge to `ui_kit.json`, the icon check in `verify_kit.py`, and the command-line tools started as real processes. One test pins the pixels of the 8 original components in the flat-modern, cartoon-outline and glass themes to their 0.2.0 values (neon is excluded because its colours changed).
 - All four shipped themes, every component and state at 1x (58 assets), pass slice + stretch + compare checks in that suite, and the icons pass their sanity check. The committed `examples/forge-neon` kit also passes `verify_kit.py --strict` (58 of 58).
 - Forge output is deterministic: two runs of the same kit hash identically (tested for the glass theme at 2x).
 
@@ -265,7 +271,7 @@ The four themes: `neon` looks best; `cartoon-outline` is strong but its brown we
 - **Real image-generator art** with Route A. The test sheets are drawn by scripts. Real AI sheets are messier: pieces can touch, shadows can join them, backgrounds are not always flat.
 
 **Known limits of Route C (Luau):**
-- 0.4.x was checked by looking at Studio screenshots (4 themes x 5 screens on a desktop-size view, three screens on a simulated phone) and by reading tween values back in a playtest, not by unit tests. 0.5.0 was installed through the 7 parts and passes its self-test in Studio; all 8 screens were looked at in the 4 themes on a desktop-size view, every screen and theme was checked by script for cut-off buttons and labels on a simulated iPhone in portrait and landscape, and the animations were read back in a playtest. Not blind-tested yet. The 23 tests in `tests/luau` only read the files: strict header, no deprecated calls, themes and screens named in the docs exist, versions and mirrors match.
+- 0.4.x was checked by looking at Studio screenshots (4 themes x 5 screens on a desktop-size view, three screens on a simulated phone) and by reading tween values back in a playtest, not by unit tests. 0.5.0 was installed through the 7 parts and passes its self-test in Studio; all 8 screens were looked at in the 4 themes on a desktop-size view, every screen and theme was checked by script for cut-off buttons and labels on a simulated iPhone in portrait and landscape, and the animations were read back in a playtest. One small blind test of the shop screen is described under [Route C](#-route-c-luau-code-no-images-default-for-roblox). The 23 tests in `tests/luau` only read the files: strict header, no deprecated calls, themes and screens named in the docs exist, versions and mirrors match.
 - Not tested: real devices, gamepad navigation, real mouse or touch events (the tools cannot send them), older Studio versions. Luau type checking (`--!strict` analysis) was not run.
 - It is shapes and gradients, not painted art; icons are simple; glass has no real blur. It makes the look and widget states, not game logic.
 **Known limits of forge mode:**
