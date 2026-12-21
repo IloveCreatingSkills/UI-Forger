@@ -2,6 +2,7 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). Then send part 3.
 local PART, PARTS = 2, 7
 local CODE = [====[
+		ibox(ic, 0.25, 0.18, 0.5, 0.34, ic.color, 0.12)
 		ibox(ic, 0.5 - inner / 2, 0.5 - inner / 2, inner, inner, ic.color, 0.12, 45)
 		ibox(ic, 0.25, 0.18, 0.25, 0.3, Color3.new(1, 1, 1), 0.12, 0, 0.8)
 		iline(ic, 0.5, 0.22, 0.5, 0.68, 0.06, rim)
@@ -23,8 +24,8 @@ local CODE = [====[
 	lock = function(ic)
 		iring(ic, 0.3, 0.1, 0.4, 0.62, 0.09, ic.color, 0.5)
 		ibox(ic, 0.2, 0.44, 0.6, 0.44, ic.color, 0.16)
-		icircle(ic, 0.5, 0.62, 0.12, ic.ink, 0.25)
-		iline(ic, 0.5, 0.62, 0.5, 0.76, 0.06, ic.ink, 0.25)
+		icircle(ic, 0.5, 0.62, 0.12, ic.cut, 0.25)
+		iline(ic, 0.5, 0.62, 0.5, 0.76, 0.06, ic.cut, 0.25)
 	end,
 	bolt = function(ic)
 		iline(ic, 0.62, 0.1, 0.3, 0.54, 0.15, ic.color)
@@ -34,7 +35,7 @@ local CODE = [====[
 	home = function(ic)
 		ibox(ic, 0.22, 0.44, 0.56, 0.42, ic.color, 0.08)
 		itri(ic, 0.1, 0.1, 0.8, "up", ic.color)
-		ibox(ic, 0.43, 0.58, 0.14, 0.28, ic.ink, 0.15, 0, 0.3)
+		ibox(ic, 0.43, 0.58, 0.14, 0.28, ic.cut, 0.15, 0, 0.3)
 	end,
 	cart = function(ic)
 		-- handle, a basket that narrows to the bottom, base rail, two wheels
@@ -55,16 +56,16 @@ local CODE = [====[
 	end,
 	info = function(ic)
 		icircle(ic, 0.5, 0.5, 0.86, ic.color)
-		icircle(ic, 0.5, 0.3, 0.11, ic.ink)
-		ibox(ic, 0.45, 0.43, 0.1, 0.33, ic.ink, 0.4)
+		icircle(ic, 0.5, 0.3, 0.11, ic.cut)
+		ibox(ic, 0.45, 0.43, 0.1, 0.33, ic.cut, 0.4)
 	end,
 	play = function(ic)
 		itri(ic, 0.3, 0.16, 0.68, "right", ic.color)
 	end,
 	warning = function(ic)
 		ibox(ic, 0.2, 0.2, 0.6, 0.6, ic.color, 0.16, 45)
-		ibox(ic, 0.46, 0.3, 0.08, 0.24, ic.ink, 0.5)
-		icircle(ic, 0.5, 0.65, 0.09, ic.ink)
+		ibox(ic, 0.46, 0.3, 0.08, 0.24, ic.cut, 0.5)
+		icircle(ic, 0.5, 0.65, 0.09, ic.cut)
 	end,
 	-- item icons: fixed palette, accent from the theme
 	blaster = function(ic)
@@ -135,11 +136,14 @@ local CODE = [====[
 		icircle(ic, 0.5, 0.44, 0.13, ic.accent)
 	end,
 	pickaxe = function(ic)
-		iline(ic, 0.2, 0.84, 0.62, 0.4, 0.11, WOOD)
-		iline(ic, 0.62, 0.34, 0.33, 0.16, 0.12, STEEL)
-		iline(ic, 0.62, 0.34, 0.86, 0.64, 0.12, STEEL)
-		icircle(ic, 0.62, 0.36, 0.17, STEEL_DARK)
-		iline(ic, 0.56, 0.28, 0.38, 0.18, 0.035, WHITE, 0.3)
+		iline(ic, 0.2, 0.84, 0.6, 0.42, 0.11, WOOD)
+		-- a curved head: each arm bends back toward the handle at its tip
+		iline(ic, 0.62, 0.36, 0.4, 0.15, 0.13, STEEL)
+		iline(ic, 0.42, 0.15, 0.2, 0.22, 0.1, STEEL)
+		iline(ic, 0.62, 0.36, 0.83, 0.58, 0.13, STEEL)
+		iline(ic, 0.83, 0.56, 0.76, 0.8, 0.1, STEEL)
+		icircle(ic, 0.62, 0.37, 0.18, STEEL_DARK)
+		iline(ic, 0.56, 0.27, 0.42, 0.14, 0.035, WHITE, 0.3)
 	end,
 	key = function(ic)
 		iring(ic, 0.1, 0.1, 0.42, 0.42, 0.11, GOLD, 0.5)
@@ -183,13 +187,15 @@ local CODE = [====[
 	end,
 	rocket = function(ic)
 		local red = hex("#ff4d6d")
-		icircle(ic, 0.24, 0.76, 0.22, hex("#ffb020"))
-		icircle(ic, 0.23, 0.77, 0.11, hex("#fff1a8"))
-		iline(ic, 0.22, 0.6, 0.38, 0.55, 0.12, red)
-		iline(ic, 0.4, 0.78, 0.45, 0.62, 0.12, red)
-		iline(ic, 0.34, 0.66, 0.7, 0.3, 0.28, hex("#e8eef6"))
-		icircle(ic, 0.74, 0.26, 0.16, red)
-		icircle(ic, 0.56, 0.44, 0.15, ic.accent)
+		-- swept fins, the flame between them, a white body, a round red nose and a window
+		iline(ic, 0.19, 0.52, 0.44, 0.58, 0.13, red)
+		iline(ic, 0.48, 0.81, 0.42, 0.56, 0.13, red)
+		icircle(ic, 0.24, 0.76, 0.26, hex("#ffb020"))
+		icircle(ic, 0.23, 0.77, 0.12, hex("#fff1a8"))
+		iline(ic, 0.36, 0.64, 0.62, 0.38, 0.24, hex("#e8eef6"))
+		icircle(ic, 0.66, 0.34, 0.24, red)
+		icircle(ic, 0.74, 0.26, 0.12, red)
+		icircle(ic, 0.5, 0.5, 0.11, ic.accent)
 	end,
 	magnet = function(ic)
 		local red = hex("#ef4444")
@@ -248,11 +254,11 @@ local CODE = [====[
 		for i = 1, 5 do
 			local a = math.rad(200 + 38 * i)
 			local x, y = 0.5 + 0.14 * math.cos(a), 0.4 + 0.14 * math.sin(a)
-			iline(ic, px, py, x, y, 0.09, ic.ink)
+			iline(ic, px, py, x, y, 0.09, ic.cut)
 			px, py = x, y
 		end
-		iline(ic, px, py, 0.5, 0.6, 0.09, ic.ink)
-		icircle(ic, 0.5, 0.73, 0.1, ic.ink)
+		iline(ic, px, py, 0.5, 0.6, 0.09, ic.cut)
+		icircle(ic, 0.5, 0.73, 0.1, ic.cut)
 	end,
 	clock = function(ic)
 		iring(ic, 0.1, 0.1, 0.8, 0.8, 0.1, ic.color, 0.5)
@@ -482,7 +488,7 @@ Kit.guessIcon = guessIcon
 
 local UI = {}
 UI.__index = UI
-export type UI = typeof(setmetatable({} :: { theme: Theme, maid: Maid, pop: UIScale? }, UI))
+export type UI = typeof(setmetatable({} :: { theme: Theme, maid: Maid, pop: UIScale?, motion: boolean?, stagger: { GuiObject }?, cta: any }, UI))
 
 export type ButtonProps = {
 	text: string?,
@@ -612,13 +618,15 @@ function UI.Icon(self: UI, parent: Instance, name: string, o: IconOpts?): Frame
 		AnchorPoint = opts.anchor or Vector2.zero, LayoutOrder = opts.layoutOrder or 0, Active = false,
 	}, nil)
 	make("UIAspectRatioConstraint", { AspectRatio = 1 }, root)
+	local color = opts.color or ICON_DEFAULTS[name] or self.theme.text
 	local ic: IconCtx = {
 		root = root,
-		color = opts.color or ICON_DEFAULTS[name] or self.theme.text,
+		color = color,
 		accent = opts.accent or self.theme.accent,
 		ink = self.theme.ink,
 		strokes = {},
 		outline = 0,
+		cut = if color.R * 0.3 + color.G * 0.59 + color.B * 0.11 < 0.45 then WHITE else self.theme.ink,
 	}
 	local outlined = if opts.outline == nil then OUTLINED[name] == true else opts.outline
 	if outlined then
@@ -635,21 +643,6 @@ function UI.Icon(self: UI, parent: Instance, name: string, o: IconOpts?): Frame
 	end
 	for _, s in ic.strokes do
 		s.inst.Thickness = math.max(1, px * s.frac)
-	end
-	if #ic.strokes > 0 then
-		self.maid:give(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit))
-	end
-	root.Parent = parent
-	return root
-end
-
-----------------------------------------------------------------------
--- Button and IconButton
-----------------------------------------------------------------------
-
-type Palette = { n: Color3, h: Color3, p: Color3, d: Color3, tn: number, th: number, text: Color3, gradMul: Color3? }
-
-local function paletteFor(th: Theme, variant: string): Palette
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -663,7 +656,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20317:1041104401", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20275:1397434464", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")

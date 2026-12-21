@@ -2,6 +2,71 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). Then send part 4.
 local PART, PARTS = 3, 7
 local CODE = [====[
+	end
+	if #ic.strokes > 0 then
+		self.maid:give(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit))
+	end
+	root.Parent = parent
+	return root
+end
+
+-- An icon over a badge or a shade: every shape gets the same ZIndex, so it
+-- also shows in a ScreenGui with Global ZIndexBehavior.
+local function liftZ(root: GuiObject, z: number): GuiObject
+	root.ZIndex = z
+	for _, d in root:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex = z
+		end
+	end
+	return root
+end
+
+-- Motion (Kit.mount, unless animate = false or the player turned on reduced motion):
+-- cards and rows made while a screen opens pop in one after another ...
+local function enlist(ui: UI, inst: GuiObject)
+	if ui.stagger then
+		table.insert(ui.stagger, inst)
+	end
+end
+
+-- ... and a claimed reward bursts: a white flash, a ring and eight rays, removed after 0.6 s.
+local function burst(ui: UI, target: any)
+	if not (ui.motion and target and target.Parent) then
+		return
+	end
+	local th = ui.theme
+	local col = if th.name == "cartoon-outline" then GOLD else th.accent
+	local info = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local fx = make("Frame", { Name = "Burst", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 7, Active = false }, target)
+	local flash = make("Frame", { BackgroundColor3 = WHITE, BackgroundTransparency = 0.2, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 7 }, fx)
+	corner(flash, th.radius + 2)
+	tween(flash, { BackgroundTransparency = 1 }, info)
+	local ring = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(24, 24), ZIndex = 8 }, fx)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, ring)
+	tween(ring, { Size = UDim2.fromOffset(150, 150) }, info)
+	tween(stroke(ring, col, 5, 0), { Transparency = 1, Thickness = 1 }, info)
+	for i = 0, 7 do
+		local a = math.rad(45 * i + 22.5)
+		local ray = make("Frame", {
+			BackgroundColor3 = col, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(a),
+			Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 5), ZIndex = 8,
+		}, fx)
+		corner(ray, 2)
+		tween(ray, { Position = UDim2.new(0.5, math.cos(a) * 72, 0.5, math.sin(a) * 72), Size = UDim2.fromOffset(24, 4), BackgroundTransparency = 1 }, info)
+	end
+	task.delay(0.6, function()
+		fx:Destroy()
+	end)
+end
+
+----------------------------------------------------------------------
+-- Button and IconButton
+----------------------------------------------------------------------
+
+type Palette = { n: Color3, h: Color3, p: Color3, d: Color3, tn: number, th: number, text: Color3, gradMul: Color3? }
+
+local function paletteFor(th: Theme, variant: string): Palette
 	local glass = th.name == "glass"
 	if variant == "danger" then
 		local d = th.danger
@@ -465,56 +530,6 @@ function UI.Slider(self: UI, parent: Instance, props: { min: number?, max: numbe
 	end))
 	self.maid:give(UserInputService.InputEnded:Connect(function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = false
-		end
-	end))
-	return { Root = root, Set = set, Get = function() return value end }
-end
-
-export type TabBarHandle = { Root: Frame, Select: (number, boolean?) -> (), Selected: () -> number, Buttons: { TextButton } }
-function UI.TabBar(self: UI, parent: Instance, props: { tabs: { string }, selected: number?, onChange: ((number, string) -> ())?, size: UDim2?, position: UDim2?, layoutOrder: number? }): TabBarHandle
-	local th = self.theme
-	local n = #props.tabs
-	local current = props.selected or 1
-	local root: any = make("Frame", {
-		Name = "TabBar", BackgroundTransparency = 1, Size = props.size or UDim2.new(1, 0, 0, MIN_TOUCH),
-		Position = props.position or UDim2.new(), LayoutOrder = props.layoutOrder or 0,
-	}, parent)
-	local buttons: { TextButton } = {}
-	local parts: { { face: any, stroke: any, grad: any, text: any, hover: boolean } } = {}
-	local selPal, offPal = paletteFor(th, "primary"), paletteFor(th, "secondary")
-	local function style(i: number)
-		local p = parts[i]
-		local sel = i == current
-		local pal = if sel then selPal else offPal
-		local col = if sel then pal.n elseif p.hover then offPal.h else offPal.n
-		local tr = if sel then pal.tn elseif p.hover then offPal.th else offPal.tn
-		tween(p.face, { BackgroundColor3 = col, BackgroundTransparency = tr })
-		tween(p.text, { TextColor3 = if sel then pal.text else (if p.hover then th.text else th.textDim) })
-		p.grad.Enabled = sel and pal.gradMul ~= nil
-		p.stroke.Color = if sel then th.strokeColor else th.slotStroke
-		p.stroke.Transparency = if sel then th.strokeTransparency else 0.35
-		p.face:SetAttribute("Selected", sel)
-	end
-	for i, name in props.tabs do
-		local face: any = make("TextButton", {
-			Name = "Tab_" .. name, Text = "", AutoButtonColor = false, BorderSizePixel = 0,
-			BackgroundColor3 = offPal.n, Position = UDim2.new((i - 1) / n, 2, 0, 0), Size = UDim2.new(1 / n, -4, 1, 0),
-		}, root)
-		local s = skin(self, face, { radius = th.radius, stroke = th.slotStroke, strokeTh = if th.name == "cartoon-outline" then 2 else 1, shine = false })
-		local g = gradient(face, Color3.new(1, 1, 1), selPal.gradMul or Color3.new(1, 1, 1), 90)
-		local t = label(self, face, name, { TextXAlignment = Enum.TextXAlignment.Center, FontFace = th.fontBold, TextSize = th.sizeBody - 1, TextTruncate = Enum.TextTruncate.AtEnd, Active = false })
-		parts[i] = { face = face, stroke = s, grad = g, text = t, hover = false }
-		buttons[i] = face
-		face.MouseEnter:Connect(function() parts[i].hover = true; style(i) end)
-		face.MouseLeave:Connect(function() parts[i].hover = false; style(i) end)
-		face.Activated:Connect(function()
-			if current ~= i then
-				local old = current
-				current = i
-				style(old)
-				style(i)
-				if props.onChange then props.onChange(i, name) end
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -528,7 +543,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20783:572893270", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20822:1738888840", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")

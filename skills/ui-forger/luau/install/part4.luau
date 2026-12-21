@@ -2,6 +2,56 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). Then send part 5.
 local PART, PARTS = 4, 7
 local CODE = [====[
+			dragging = false
+		end
+	end))
+	return { Root = root, Set = set, Get = function() return value end }
+end
+
+export type TabBarHandle = { Root: Frame, Select: (number, boolean?) -> (), Selected: () -> number, Buttons: { TextButton } }
+function UI.TabBar(self: UI, parent: Instance, props: { tabs: { string }, selected: number?, onChange: ((number, string) -> ())?, size: UDim2?, position: UDim2?, layoutOrder: number? }): TabBarHandle
+	local th = self.theme
+	local n = #props.tabs
+	local current = props.selected or 1
+	local root: any = make("Frame", {
+		Name = "TabBar", BackgroundTransparency = 1, Size = props.size or UDim2.new(1, 0, 0, MIN_TOUCH),
+		Position = props.position or UDim2.new(), LayoutOrder = props.layoutOrder or 0,
+	}, parent)
+	local buttons: { TextButton } = {}
+	local parts: { { face: any, stroke: any, grad: any, text: any, hover: boolean } } = {}
+	local selPal, offPal = paletteFor(th, "primary"), paletteFor(th, "secondary")
+	local function style(i: number)
+		local p = parts[i]
+		local sel = i == current
+		local pal = if sel then selPal else offPal
+		local col = if sel then pal.n elseif p.hover then offPal.h else offPal.n
+		local tr = if sel then pal.tn elseif p.hover then offPal.th else offPal.tn
+		tween(p.face, { BackgroundColor3 = col, BackgroundTransparency = tr })
+		tween(p.text, { TextColor3 = if sel then pal.text else (if p.hover then th.text else th.textDim) })
+		p.grad.Enabled = sel and pal.gradMul ~= nil
+		p.stroke.Color = if sel then th.strokeColor else th.slotStroke
+		p.stroke.Transparency = if sel then th.strokeTransparency else 0.35
+		p.face:SetAttribute("Selected", sel)
+	end
+	for i, name in props.tabs do
+		local face: any = make("TextButton", {
+			Name = "Tab_" .. name, Text = "", AutoButtonColor = false, BorderSizePixel = 0,
+			BackgroundColor3 = offPal.n, Position = UDim2.new((i - 1) / n, 2, 0, 0), Size = UDim2.new(1 / n, -4, 1, 0),
+		}, root)
+		local s = skin(self, face, { radius = th.radius, stroke = th.slotStroke, strokeTh = if th.name == "cartoon-outline" then 2 else 1, shine = false })
+		local g = gradient(face, Color3.new(1, 1, 1), selPal.gradMul or Color3.new(1, 1, 1), 90)
+		local t = label(self, face, name, { TextXAlignment = Enum.TextXAlignment.Center, FontFace = th.fontBold, TextSize = th.sizeBody - 1, TextTruncate = Enum.TextTruncate.AtEnd, Active = false })
+		parts[i] = { face = face, stroke = s, grad = g, text = t, hover = false }
+		buttons[i] = face
+		face.MouseEnter:Connect(function() parts[i].hover = true; style(i) end)
+		face.MouseLeave:Connect(function() parts[i].hover = false; style(i) end)
+		face.Activated:Connect(function()
+			if current ~= i then
+				local old = current
+				current = i
+				style(old)
+				style(i)
+				if props.onChange then props.onChange(i, name) end
 			end
 		end)
 	end
@@ -45,6 +95,7 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 	local glow: any = face:FindFirstChild("Glow")
 	if glow then glow.Visible = false end
 	local scale = make("UIScale", { Scale = 1 }, face)
+	enlist(self, face)
 	local empty = item.empty == true or item.icon == nil
 	local icon: any = nil
 	local dimmer: any = nil
@@ -65,8 +116,10 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 			Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, 3), Active = false,
 		}, face)
 		corner(bar, 2)
-		dimmer = make("Frame", { Name = "Dim", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, Active = false, ZIndex = 2 }, face)
+		dimmer = make("Frame", { Name = "Dim", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, Active = false, ZIndex = 2 }, face)
 		corner(dimmer, th.radius)
+		-- a disabled (locked) item shows a padlock on the shade
+		liftZ(self:Icon(dimmer, "lock", { size = 22, color = WHITE, position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) }), 3)
 		if item.count and item.count > 1 then
 			local badge = make("Frame", {
 				Name = "Count", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, BorderSizePixel = 0,
@@ -88,15 +141,7 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 	}, face)
 	corner(check, 9)
 	stroke(check, th.ink, if cartoon then 2 else 1, 0)
-	local mark = self:Icon(check, "check", { size = 12, color = th.ink })
-	mark.AnchorPoint = Vector2.new(0.5, 0.5)
-	mark.Position = UDim2.fromScale(0.5, 0.5)
-	for _, d in mark:GetDescendants() do
-		if d:IsA("GuiObject") then
-			d.ZIndex = 4
-		end
-	end
-	mark.ZIndex = 4
+	liftZ(self:Icon(check, "check", { size = 12, color = th.ink, position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) }), 4)
 	local hover, selected, disabled, down = false, false, item.disabled == true, false
 	local state = "normal"
 	local function apply()
@@ -410,86 +455,6 @@ local function normalizeStats(v: any): { { string } }?
 	end
 	local out: { { string } } = {}
 	if #v > 0 then
-		for _, s in v do
-			if typeof(s) == "table" then
-				table.insert(out, { tostring(s[1] or s.label or s.name or ""), tostring(s[2] or s.value or "") })
-			else
-				local a, b = string.match(tostring(s), "^(.-):%s*(.+)$")
-				table.insert(out, { a or tostring(s), b or "" })
-			end
-		end
-	else
-		for k, val in v do
-			table.insert(out, { tostring(k), tostring(val) })
-		end
-		table.sort(out, function(a, b) return a[1] < b[1] end)
-	end
-	return out
-end
-
-local function normalizeItem(raw: any, index: number, ctx: string): ItemData
-	local src: { [any]: any } = if typeof(raw) == "table" then raw else { name = tostring(raw) }
-	local it: { [string]: any } = {}
-	for k, v in src do
-		local canon = ITEM_KEYS[squash(tostring(k))]
-		if canon then
-			if it[canon] == nil then
-				it[canon] = v
-			end
-		elseif typeof(k) == "string" then
-			warnOnce(`{ctx}.item.{k}`, `{ctx} items ignore the key "{k}". Item keys: {Kit.itemFields}`)
-		end
-	end
-	if truthy(it.empty) then
-		return { empty = true }
-	end
-	for _, k in { "name", "category", "description" } do
-		if it[k] ~= nil then
-			it[k] = tostring(it[k])
-		end
-	end
-	if it.badge ~= nil then
-		it.badge = if it.badge == true then "NEW" elseif it.badge == false then nil else tostring(it.badge)
-	end
-	it.price = toNumber(it.price)
-	it.count = toNumber(it.count)
-	for _, k in { "owned", "equipped", "disabled" } do
-		if it[k] ~= nil then
-			it[k] = truthy(it[k])
-		end
-	end
-	-- rarity: any case, colour words, or a number 1-6; unknown -> common
-	local r = it.rarity
-	if typeof(r) == "number" then
-		it.rarity = RARITY_ORDER[math.clamp(math.floor(r), 1, #RARITY_ORDER)]
-	elseif r ~= nil then
-		local found = RARITY_WORDS[squash(tostring(r))]
-		if not found then
-			warnOnce("rarity:" .. tostring(r), `unknown rarity "{tostring(r)}", using common. Rarities: {table.concat(RARITY_ORDER, ", ")}`)
-		end
-		it.rarity = found or "common"
-	end
-	-- icon: a known name or alias, else a guess from the name, else a gift box
-	local icon = resolveIcon(it.icon)
-	if not icon then
-		local guess = guessIcon(it.name) or guessIcon(it.category) or guessIcon(it.description)
-		if it.icon ~= nil then
-			warnOnce("icon:" .. tostring(it.icon), `no icon named "{tostring(it.icon)}", showing "{guess or "gift"}". All names: Kit.describe("icons")`)
-		elseif not guess then
-			warnOnce("guess:" .. tostring(it.name), `no icon fits "{tostring(it.name)}", showing "gift". Set icon to a name from Kit.iconNames`)
-		end
-		icon = guess or "gift"
-	end
-	it.icon = icon
-	it.stats = normalizeStats(it.stats)
-	it.id = if it.id ~= nil then tostring(it.id) elseif it.name then squash(it.name) else "item" .. index
-	return it :: any
-end
-
-local function normalizeItems(v: any, ctx: string, numberKey: string): { ItemData }
-	local list: { ItemData } = {}
-	if typeof(v) ~= "table" then
-		warnOnce(ctx .. ".items", `{ctx} items must be a list of item tables or names`)
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -503,7 +468,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20637:2121435311", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20671:1807514575", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")

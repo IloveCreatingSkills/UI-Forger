@@ -420,6 +420,7 @@ type IconCtx = {
 	ink: Color3,
 	strokes: { { inst: any, frac: number } },
 	outline: number, -- > 0 while drawing the dark outline pass: every shape grows by this much
+	cut: Color3, -- marks drawn on the icon's own fill: ink on light fills, white on dark ones
 }
 
 -- Item and colour icons get a dark outline pass first, so pale shapes read on
@@ -617,8 +618,8 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 	lock = function(ic)
 		iring(ic, 0.3, 0.1, 0.4, 0.62, 0.09, ic.color, 0.5)
 		ibox(ic, 0.2, 0.44, 0.6, 0.44, ic.color, 0.16)
-		icircle(ic, 0.5, 0.62, 0.12, ic.ink, 0.25)
-		iline(ic, 0.5, 0.62, 0.5, 0.76, 0.06, ic.ink, 0.25)
+		icircle(ic, 0.5, 0.62, 0.12, ic.cut, 0.25)
+		iline(ic, 0.5, 0.62, 0.5, 0.76, 0.06, ic.cut, 0.25)
 	end,
 	bolt = function(ic)
 		iline(ic, 0.62, 0.1, 0.3, 0.54, 0.15, ic.color)
@@ -628,7 +629,7 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 	home = function(ic)
 		ibox(ic, 0.22, 0.44, 0.56, 0.42, ic.color, 0.08)
 		itri(ic, 0.1, 0.1, 0.8, "up", ic.color)
-		ibox(ic, 0.43, 0.58, 0.14, 0.28, ic.ink, 0.15, 0, 0.3)
+		ibox(ic, 0.43, 0.58, 0.14, 0.28, ic.cut, 0.15, 0, 0.3)
 	end,
 	cart = function(ic)
 		-- handle, a basket that narrows to the bottom, base rail, two wheels
@@ -649,16 +650,16 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 	end,
 	info = function(ic)
 		icircle(ic, 0.5, 0.5, 0.86, ic.color)
-		icircle(ic, 0.5, 0.3, 0.11, ic.ink)
-		ibox(ic, 0.45, 0.43, 0.1, 0.33, ic.ink, 0.4)
+		icircle(ic, 0.5, 0.3, 0.11, ic.cut)
+		ibox(ic, 0.45, 0.43, 0.1, 0.33, ic.cut, 0.4)
 	end,
 	play = function(ic)
 		itri(ic, 0.3, 0.16, 0.68, "right", ic.color)
 	end,
 	warning = function(ic)
 		ibox(ic, 0.2, 0.2, 0.6, 0.6, ic.color, 0.16, 45)
-		ibox(ic, 0.46, 0.3, 0.08, 0.24, ic.ink, 0.5)
-		icircle(ic, 0.5, 0.65, 0.09, ic.ink)
+		ibox(ic, 0.46, 0.3, 0.08, 0.24, ic.cut, 0.5)
+		icircle(ic, 0.5, 0.65, 0.09, ic.cut)
 	end,
 	-- item icons: fixed palette, accent from the theme
 	blaster = function(ic)
@@ -729,11 +730,14 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		icircle(ic, 0.5, 0.44, 0.13, ic.accent)
 	end,
 	pickaxe = function(ic)
-		iline(ic, 0.2, 0.84, 0.62, 0.4, 0.11, WOOD)
-		iline(ic, 0.62, 0.34, 0.33, 0.16, 0.12, STEEL)
-		iline(ic, 0.62, 0.34, 0.86, 0.64, 0.12, STEEL)
-		icircle(ic, 0.62, 0.36, 0.17, STEEL_DARK)
-		iline(ic, 0.56, 0.28, 0.38, 0.18, 0.035, WHITE, 0.3)
+		iline(ic, 0.2, 0.84, 0.6, 0.42, 0.11, WOOD)
+		-- a curved head: each arm bends back toward the handle at its tip
+		iline(ic, 0.62, 0.36, 0.4, 0.15, 0.13, STEEL)
+		iline(ic, 0.42, 0.15, 0.2, 0.22, 0.1, STEEL)
+		iline(ic, 0.62, 0.36, 0.83, 0.58, 0.13, STEEL)
+		iline(ic, 0.83, 0.56, 0.76, 0.8, 0.1, STEEL)
+		icircle(ic, 0.62, 0.37, 0.18, STEEL_DARK)
+		iline(ic, 0.56, 0.27, 0.42, 0.14, 0.035, WHITE, 0.3)
 	end,
 	key = function(ic)
 		iring(ic, 0.1, 0.1, 0.42, 0.42, 0.11, GOLD, 0.5)
@@ -777,13 +781,15 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 	end,
 	rocket = function(ic)
 		local red = hex("#ff4d6d")
-		icircle(ic, 0.24, 0.76, 0.22, hex("#ffb020"))
-		icircle(ic, 0.23, 0.77, 0.11, hex("#fff1a8"))
-		iline(ic, 0.22, 0.6, 0.38, 0.55, 0.12, red)
-		iline(ic, 0.4, 0.78, 0.45, 0.62, 0.12, red)
-		iline(ic, 0.34, 0.66, 0.7, 0.3, 0.28, hex("#e8eef6"))
-		icircle(ic, 0.74, 0.26, 0.16, red)
-		icircle(ic, 0.56, 0.44, 0.15, ic.accent)
+		-- swept fins, the flame between them, a white body, a round red nose and a window
+		iline(ic, 0.19, 0.52, 0.44, 0.58, 0.13, red)
+		iline(ic, 0.48, 0.81, 0.42, 0.56, 0.13, red)
+		icircle(ic, 0.24, 0.76, 0.26, hex("#ffb020"))
+		icircle(ic, 0.23, 0.77, 0.12, hex("#fff1a8"))
+		iline(ic, 0.36, 0.64, 0.62, 0.38, 0.24, hex("#e8eef6"))
+		icircle(ic, 0.66, 0.34, 0.24, red)
+		icircle(ic, 0.74, 0.26, 0.12, red)
+		icircle(ic, 0.5, 0.5, 0.11, ic.accent)
 	end,
 	magnet = function(ic)
 		local red = hex("#ef4444")
@@ -842,11 +848,11 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		for i = 1, 5 do
 			local a = math.rad(200 + 38 * i)
 			local x, y = 0.5 + 0.14 * math.cos(a), 0.4 + 0.14 * math.sin(a)
-			iline(ic, px, py, x, y, 0.09, ic.ink)
+			iline(ic, px, py, x, y, 0.09, ic.cut)
 			px, py = x, y
 		end
-		iline(ic, px, py, 0.5, 0.6, 0.09, ic.ink)
-		icircle(ic, 0.5, 0.73, 0.1, ic.ink)
+		iline(ic, px, py, 0.5, 0.6, 0.09, ic.cut)
+		icircle(ic, 0.5, 0.73, 0.1, ic.cut)
 	end,
 	clock = function(ic)
 		iring(ic, 0.1, 0.1, 0.8, 0.8, 0.1, ic.color, 0.5)
@@ -1076,7 +1082,7 @@ Kit.guessIcon = guessIcon
 
 local UI = {}
 UI.__index = UI
-export type UI = typeof(setmetatable({} :: { theme: Theme, maid: Maid, pop: UIScale? }, UI))
+export type UI = typeof(setmetatable({} :: { theme: Theme, maid: Maid, pop: UIScale?, motion: boolean?, stagger: { GuiObject }?, cta: any }, UI))
 
 export type ButtonProps = {
 	text: string?,
@@ -1206,13 +1212,15 @@ function UI.Icon(self: UI, parent: Instance, name: string, o: IconOpts?): Frame
 		AnchorPoint = opts.anchor or Vector2.zero, LayoutOrder = opts.layoutOrder or 0, Active = false,
 	}, nil)
 	make("UIAspectRatioConstraint", { AspectRatio = 1 }, root)
+	local color = opts.color or ICON_DEFAULTS[name] or self.theme.text
 	local ic: IconCtx = {
 		root = root,
-		color = opts.color or ICON_DEFAULTS[name] or self.theme.text,
+		color = color,
 		accent = opts.accent or self.theme.accent,
 		ink = self.theme.ink,
 		strokes = {},
 		outline = 0,
+		cut = if color.R * 0.3 + color.G * 0.59 + color.B * 0.11 < 0.45 then WHITE else self.theme.ink,
 	}
 	local outlined = if opts.outline == nil then OUTLINED[name] == true else opts.outline
 	if outlined then
@@ -1235,6 +1243,56 @@ function UI.Icon(self: UI, parent: Instance, name: string, o: IconOpts?): Frame
 	end
 	root.Parent = parent
 	return root
+end
+
+-- An icon over a badge or a shade: every shape gets the same ZIndex, so it
+-- also shows in a ScreenGui with Global ZIndexBehavior.
+local function liftZ(root: GuiObject, z: number): GuiObject
+	root.ZIndex = z
+	for _, d in root:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex = z
+		end
+	end
+	return root
+end
+
+-- Motion (Kit.mount, unless animate = false or the player turned on reduced motion):
+-- cards and rows made while a screen opens pop in one after another ...
+local function enlist(ui: UI, inst: GuiObject)
+	if ui.stagger then
+		table.insert(ui.stagger, inst)
+	end
+end
+
+-- ... and a claimed reward bursts: a white flash, a ring and eight rays, removed after 0.6 s.
+local function burst(ui: UI, target: any)
+	if not (ui.motion and target and target.Parent) then
+		return
+	end
+	local th = ui.theme
+	local col = if th.name == "cartoon-outline" then GOLD else th.accent
+	local info = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local fx = make("Frame", { Name = "Burst", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 7, Active = false }, target)
+	local flash = make("Frame", { BackgroundColor3 = WHITE, BackgroundTransparency = 0.2, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 7 }, fx)
+	corner(flash, th.radius + 2)
+	tween(flash, { BackgroundTransparency = 1 }, info)
+	local ring = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(24, 24), ZIndex = 8 }, fx)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, ring)
+	tween(ring, { Size = UDim2.fromOffset(150, 150) }, info)
+	tween(stroke(ring, col, 5, 0), { Transparency = 1, Thickness = 1 }, info)
+	for i = 0, 7 do
+		local a = math.rad(45 * i + 22.5)
+		local ray = make("Frame", {
+			BackgroundColor3 = col, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(a),
+			Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 5), ZIndex = 8,
+		}, fx)
+		corner(ray, 2)
+		tween(ray, { Position = UDim2.new(0.5, math.cos(a) * 72, 0.5, math.sin(a) * 72), Size = UDim2.fromOffset(24, 4), BackgroundTransparency = 1 }, info)
+	end
+	task.delay(0.6, function()
+		fx:Destroy()
+	end)
 end
 
 ----------------------------------------------------------------------
@@ -1800,6 +1858,7 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 	local glow: any = face:FindFirstChild("Glow")
 	if glow then glow.Visible = false end
 	local scale = make("UIScale", { Scale = 1 }, face)
+	enlist(self, face)
 	local empty = item.empty == true or item.icon == nil
 	local icon: any = nil
 	local dimmer: any = nil
@@ -1820,8 +1879,10 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 			Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, 3), Active = false,
 		}, face)
 		corner(bar, 2)
-		dimmer = make("Frame", { Name = "Dim", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, Active = false, ZIndex = 2 }, face)
+		dimmer = make("Frame", { Name = "Dim", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, Active = false, ZIndex = 2 }, face)
 		corner(dimmer, th.radius)
+		-- a disabled (locked) item shows a padlock on the shade
+		liftZ(self:Icon(dimmer, "lock", { size = 22, color = WHITE, position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) }), 3)
 		if item.count and item.count > 1 then
 			local badge = make("Frame", {
 				Name = "Count", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, BorderSizePixel = 0,
@@ -1843,15 +1904,7 @@ function UI.Slot(self: UI, parent: Instance, item: ItemData, size: UDim2?, onCli
 	}, face)
 	corner(check, 9)
 	stroke(check, th.ink, if cartoon then 2 else 1, 0)
-	local mark = self:Icon(check, "check", { size = 12, color = th.ink })
-	mark.AnchorPoint = Vector2.new(0.5, 0.5)
-	mark.Position = UDim2.fromScale(0.5, 0.5)
-	for _, d in mark:GetDescendants() do
-		if d:IsA("GuiObject") then
-			d.ZIndex = 4
-		end
-	end
-	mark.ZIndex = 4
+	liftZ(self:Icon(check, "check", { size = 12, color = th.ink, position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) }), 4)
 	local hover, selected, disabled, down = false, false, item.disabled == true, false
 	local state = "normal"
 	local function apply()
@@ -2751,6 +2804,7 @@ SCREENS.shop = function(ui, stage, data, handle)
 					BorderSizePixel = 0, LayoutOrder = order,
 				}, scroll)
 				skin(ui, card, { radius = th.radius + 2, stroke = th.slotStroke, strokeTh = if th.name == "cartoon-outline" then 3 else 1.5, strokeTr = 0.25 })
+				enlist(ui, card)
 				-- picture well: darker than the card, rarity glow from the bottom, rarity line on top
 				local pic = make("Frame", { Name = "Pic", BackgroundColor3 = darken(th.field, 0.3), BackgroundTransparency = math.max(th.fieldTransparency - 0.2, 0), BorderSizePixel = 0, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, picH), ClipsDescendants = true }, card)
 				corner(pic, th.radius)
@@ -2874,6 +2928,7 @@ SCREENS.settings = function(ui, stage, data, handle)
 		}, scroll)
 		corner(f, th.radius)
 		pad(f, 12, 0, 10, 0)
+		enlist(ui, f)
 		if not anyIcon then
 			return f, 0
 		end
@@ -2900,10 +2955,11 @@ SCREENS.settings = function(ui, stage, data, handle)
 	header("Controls")
 	for _, s in sliders do
 		local row, x = strip(s, 56)
-		label(ui, row, s.label, { Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0.34, -x, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+		-- narrow rows: a label of several words wraps onto two lines, one long word gets "..."
+		label(ui, row, s.label, { Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0.4, -x, 1, 0), TextWrapped = string.find(s.label, " ", 1, true) ~= nil, TextTruncate = Enum.TextTruncate.AtEnd })
 		local val = label(ui, row, tostring(s.value), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 44, 1, 0), TextXAlignment = Enum.TextXAlignment.Right, FontFace = th.fontBold })
 		widgets[s.id] = ui:Slider(row, {
-			min = s.min, max = s.max, value = s.value, step = s.step, position = UDim2.fromScale(0.34, 0), size = UDim2.new(0.66, -50, 1, 0),
+			min = s.min, max = s.max, value = s.value, step = s.step, position = UDim2.fromScale(0.4, 0), size = UDim2.new(0.6, -50, 1, 0),
 			onChange = function(v)
 				val.Text = tostring(v)
 				if data.onChange then data.onChange(s.id, v) end
@@ -2968,8 +3024,8 @@ SCREENS.hud = function(ui, stage, data, handle)
 	ui:Icon(coins, data.currency or "coin", { size = 28 })
 	label(ui, coins, commas(pick(data, "coins", 1250)), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 44), FontFace = th.fontBold, TextSize = th.sizeTitle, LayoutOrder = 2 })
 	-- right: menu buttons
-	local menu = make("Frame", { Name = "Menu", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(52, 204) }, frame)
-	list(menu, true, 12)
+	local menu: any = make("Frame", { Name = "Menu", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(52, 204) }, frame)
+	local menuList = list(menu, true, 12)
 	local buttons: { [string]: ButtonHandle } = {}
 	for i, name in { "backpack", "cart", "gear" } do
 		buttons[name] = ui:IconButton(menu, { icon = name, size = UDim2.fromOffset(52, 56), layoutOrder = i, name = "Menu_" .. name, variant = if name == "gear" then "secondary" else "primary", onClick = if data.onMenu then function() data.onMenu(name) end else nil })
@@ -2988,6 +3044,24 @@ SCREENS.hud = function(ui, stage, data, handle)
 		slots[i] = s
 	end
 	if slots[1] then slots[1].SetSelected(true) end
+	-- short screens (landscape phones): the menu turns into a row under the coins, clear of
+	-- the jump button; on a touch screen held upright the hotbar sits above the jump button
+	onSize(ui, frame, function()
+		local s = frame.AbsoluteSize
+		if s.X <= 0 then
+			return
+		end
+		local short = s.Y < 460
+		local touch = false
+		pcall(function()
+			touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		end)
+		menuList.FillDirection = if short then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+		menu.AnchorPoint = Vector2.new(1, if short then 0 else 0.5)
+		menu.Position = if short then UDim2.new(1, 0, 0, 56) else UDim2.fromScale(1, 0.5)
+		menu.Size = if short then UDim2.fromOffset(3 * 52 + 2 * 12, 56) else UDim2.fromOffset(52, 204)
+		bar.Position = UDim2.new(0.5, 0, 1, if touch and s.Y > s.X then -96 else 0)
+	end)
 	handle.Widgets = { Health = hpBar, Energy = enBar, Buttons = buttons, Hotbar = slots }
 end
 
@@ -3048,6 +3122,7 @@ SCREENS.rewards = function(ui, stage, data, handle)
 			TextSize = th.sizeSmall, TextColor3 = th.fieldTextDim, TextXAlignment = Enum.TextXAlignment.Center,
 		})
 		local ic = ui:Icon(card, it.icon or "gift", { size = 48 })
+		ic.Name = "Item"
 		ic.AnchorPoint = Vector2.new(0.5, 0.5)
 		ic.Position = UDim2.fromScale(0.5, 0.5)
 		ic.Size = UDim2.fromScale(if big then 0.5 else 0.44, if big then 0.5 else 0.44)
@@ -3061,17 +3136,9 @@ SCREENS.rewards = function(ui, stage, data, handle)
 		local check: any = make("Frame", { Name = "Check", BackgroundColor3 = th.success, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(36, 36), ZIndex = 5, Active = false }, card)
 		corner(check, 18)
 		stroke(check, th.ink, 2, 0)
-		local mark = ui:Icon(check, "check", { size = 22, color = th.ink })
-		mark.AnchorPoint = Vector2.new(0.5, 0.5)
-		mark.Position = UDim2.fromScale(0.5, 0.5)
-		-- the glyph stays above the badge even in a ScreenGui with Global ZIndex
-		for _, d in mark:GetDescendants() do
-			if d:IsA("GuiObject") then
-				d.ZIndex = 6
-			end
-		end
-		mark.ZIndex = 6
+		liftZ(ui:Icon(check, "check", { size = 22, color = th.ink, position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) }), 6)
 		cards[i] = card
+		enlist(ui, card)
 	end
 	local foot: any = make("Frame", { Name = "Footer", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, FOOT) }, body)
 	local note = label(ui, foot, "", { Name = "Note", Size = UDim2.new(0.55, -8, 1, 0), TextColor3 = th.textDim, TextSize = th.sizeSmall, TextWrapped = true })
@@ -3096,6 +3163,7 @@ SCREENS.rewards = function(ui, stage, data, handle)
 			end
 			card.Dim.Visible = state == "claimed"
 			card.Check.Visible = state == "claimed"
+			card.Item.Visible = state ~= "claimed"
 			card.Day.Text = if state == "today" then "TODAY" else `DAY {i}`
 			card.Day.TextColor3 = if state == "today" then (if cartoon then th.success else th.accent) else th.fieldTextDim
 		end
@@ -3117,12 +3185,14 @@ SCREENS.rewards = function(ui, stage, data, handle)
 			end
 			claimed = day
 			paint()
+			burst(ui, cards[day])
 			if data.onClaim then
 				data.onClaim(day, rewards[day])
 			end
 		end,
 	})
 	paint()
+	ui.cta = claimBtn
 	if nextIn then
 		local t0, base = os.clock(), nextIn
 		task.spawn(function()
@@ -3195,6 +3265,7 @@ SCREENS.quests = function(ui, stage, data, handle)
 			data.onClaim(q)
 		end
 		build()
+		burst(ui, scroll:FindFirstChild("Quest_" .. q.id))
 	end
 	build = function()
 		for _, c in scroll:GetChildren() do
@@ -3221,6 +3292,7 @@ SCREENS.quests = function(ui, stage, data, handle)
 					radius = th.radius + 2, stroke = if ready then (if cartoon then th.success else th.accent) else th.slotStroke,
 					strokeTh = if ready then 2 else 1, strokeTr = if ready then 0 else 0.5,
 				})
+				enlist(ui, row)
 				local well: any = make("Frame", {
 					Name = "IconWell", BackgroundColor3 = darken(th.field, 0.25), BackgroundTransparency = math.max(th.fieldTransparency - 0.1, 0),
 					BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(wellW, wellW),
@@ -3258,6 +3330,9 @@ SCREENS.quests = function(ui, stage, data, handle)
 					disabled = not ready, anchor = Vector2.new(0, 1), position = UDim2.fromScale(0, 1),
 					size = UDim2.new(1, 0, 0, MIN_TOUCH), name = "Claim", onClick = function() claim(q) end,
 				})
+				if ready and not ui.cta then
+					ui.cta = buttons[q.id]
+				end
 			end
 		end
 	end
@@ -3327,6 +3402,10 @@ SCREENS.pause = function(ui, stage, data, handle)
 				end
 			end,
 		})
+		enlist(ui, widgets[name].Root)
+		if i == 1 then
+			ui.cta = widgets[name]
+		end
 	end
 	-- the window fits its buttons; short screens (landscape phones) get two columns
 	local root: any = win.Root
@@ -3365,7 +3444,7 @@ export type MountOptions = {
 	backdrop: boolean?, -- paint a theme background behind the screen (default false)
 	dim: boolean?, -- darken the game behind a menu (default true, PlayerGui only)
 	blur: boolean?, -- blur the 3D view behind a menu (default true, PlayerGui only)
-	animate: boolean?, -- short open and close pop (default true)
+	animate: boolean?, -- open/close pop, cards popping in, claim burst, main-button pulse (default true; off with reduced motion)
 	displayOrder: number?,
 	name: string?,
 }
@@ -3407,6 +3486,13 @@ function Kit.mount(parent: Instance, opts: MountOptions?): Handle
 	end
 	local data = normalizeData(screen, rawData)
 	local ui = Kit.new(o.theme or "flat-modern")
+	local reduced = false
+	pcall(function()
+		reduced = GuiService.ReducedMotionEnabled
+	end)
+	local motion = o.animate ~= false and not reduced
+	ui.motion = motion
+	ui.stagger = if motion then {} else nil
 	local gui: Instance
 	local stage: any
 	if parent:IsA("GuiObject") then
@@ -3475,17 +3561,37 @@ function Kit.mount(parent: Instance, opts: MountOptions?): Handle
 		end,
 	}
 	build(ui, stage, data, handle)
-	-- open with a short pop of the window (not for the HUD, not with reduced motion)
-	local reduced = false
-	pcall(function()
-		reduced = GuiService.ReducedMotionEnabled
-	end)
+	-- open with a short pop of the window (not for the HUD), then the cards and
+	-- rows one after another; the screen's main button breathes until it is used
 	local w: any = handle.Widgets.Window or (handle.Widgets.Dialog and handle.Widgets.Dialog.Window)
-	if o.animate ~= false and not reduced and w and w.Root then
+	if motion and w and w.Root then
 		local p = make("UIScale", { Scale = 0.9 }, w.Root)
 		pop = p
 		ui.pop = p
 		tween(p, { Scale = 1 }, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+	end
+	for i, it in ui.stagger or {} do
+		if it.Parent then
+			local sc = it:FindFirstChildOfClass("UIScale") or make("UIScale", nil, it)
+			tween(sc, { Scale = 0.6 }, TweenInfo.new(0)) -- also stops a state tween on the same scale
+			task.delay(0.05 + math.min(i - 1, 12) * 0.035, function()
+				if sc.Parent then
+					tween(sc, { Scale = 1 }, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+				end
+			end)
+		end
+	end
+	ui.stagger = nil
+	local cta: any = ui.cta
+	local face: any = if motion and cta and cta.GetState() ~= "disabled" then cta.Face else nil
+	local sc: any = face and face:FindFirstChildOfClass("UIScale")
+	if sc then
+		-- any state change (hover, press, disable) tweens this scale too, which ends the pulse
+		local pulse = TweenService:Create(sc, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.045 })
+		pulse:Play()
+		ui.maid:give(function()
+			pulse:Cancel()
+		end)
 	end
 	return handle
 end
@@ -3605,6 +3711,15 @@ function Kit.selfTest(): (boolean, string)
 		Kit.mount(host, { Theme = "Cartoon", Screen = "Store", animate = false, data = {
 			Coins = "1,200", items = { "Laser Gun", { Name = "Mana Potion", Price = "1.5k", Rarity = "EPIC" }, { name = "Mystery", icon = "nope" } },
 		} }).Destroy()
+	end)
+	try("motion", function()
+		for _, s in { "rewards", "quests", "pause", "inventory", "shop", "settings" } do
+			local h = Kit.mount(host, { theme = "cartoon-outline", screen = s })
+			if s == "rewards" then
+				h.Widgets.Claim.Click()
+			end
+			h.Destroy()
+		end
 	end)
 	quiet = false
 	host:Destroy()

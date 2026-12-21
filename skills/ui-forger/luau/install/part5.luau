@@ -2,6 +2,86 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). Then send part 6.
 local PART, PARTS = 5, 7
 local CODE = [====[
+		for _, s in v do
+			if typeof(s) == "table" then
+				table.insert(out, { tostring(s[1] or s.label or s.name or ""), tostring(s[2] or s.value or "") })
+			else
+				local a, b = string.match(tostring(s), "^(.-):%s*(.+)$")
+				table.insert(out, { a or tostring(s), b or "" })
+			end
+		end
+	else
+		for k, val in v do
+			table.insert(out, { tostring(k), tostring(val) })
+		end
+		table.sort(out, function(a, b) return a[1] < b[1] end)
+	end
+	return out
+end
+
+local function normalizeItem(raw: any, index: number, ctx: string): ItemData
+	local src: { [any]: any } = if typeof(raw) == "table" then raw else { name = tostring(raw) }
+	local it: { [string]: any } = {}
+	for k, v in src do
+		local canon = ITEM_KEYS[squash(tostring(k))]
+		if canon then
+			if it[canon] == nil then
+				it[canon] = v
+			end
+		elseif typeof(k) == "string" then
+			warnOnce(`{ctx}.item.{k}`, `{ctx} items ignore the key "{k}". Item keys: {Kit.itemFields}`)
+		end
+	end
+	if truthy(it.empty) then
+		return { empty = true }
+	end
+	for _, k in { "name", "category", "description" } do
+		if it[k] ~= nil then
+			it[k] = tostring(it[k])
+		end
+	end
+	if it.badge ~= nil then
+		it.badge = if it.badge == true then "NEW" elseif it.badge == false then nil else tostring(it.badge)
+	end
+	it.price = toNumber(it.price)
+	it.count = toNumber(it.count)
+	for _, k in { "owned", "equipped", "disabled" } do
+		if it[k] ~= nil then
+			it[k] = truthy(it[k])
+		end
+	end
+	-- rarity: any case, colour words, or a number 1-6; unknown -> common
+	local r = it.rarity
+	if typeof(r) == "number" then
+		it.rarity = RARITY_ORDER[math.clamp(math.floor(r), 1, #RARITY_ORDER)]
+	elseif r ~= nil then
+		local found = RARITY_WORDS[squash(tostring(r))]
+		if not found then
+			warnOnce("rarity:" .. tostring(r), `unknown rarity "{tostring(r)}", using common. Rarities: {table.concat(RARITY_ORDER, ", ")}`)
+		end
+		it.rarity = found or "common"
+	end
+	-- icon: a known name or alias, else a guess from the name, else a gift box
+	local icon = resolveIcon(it.icon)
+	if not icon then
+		local guess = guessIcon(it.name) or guessIcon(it.category) or guessIcon(it.description)
+		if it.icon ~= nil then
+			warnOnce("icon:" .. tostring(it.icon), `no icon named "{tostring(it.icon)}", showing "{guess or "gift"}". All names: Kit.describe("icons")`)
+		elseif not guess then
+			warnOnce("guess:" .. tostring(it.name), `no icon fits "{tostring(it.name)}", showing "gift". Set icon to a name from Kit.iconNames`)
+		end
+		icon = guess or "gift"
+	end
+	it.icon = icon
+	it.stats = normalizeStats(it.stats)
+	it.id = if it.id ~= nil then tostring(it.id) elseif it.name then squash(it.name) else "item" .. index
+	return it :: any
+end
+
+local function normalizeItems(v: any, ctx: string, numberKey: string): { ItemData }
+	local list: { ItemData } = {}
+	if typeof(v) ~= "table" then
+		warnOnce(ctx .. ".items", `{ctx} items must be a list of item tables or names`)
 		return list
 	end
 	if #v > 0 then
@@ -508,6 +588,7 @@ SCREENS.shop = function(ui, stage, data, handle)
 					BorderSizePixel = 0, LayoutOrder = order,
 				}, scroll)
 				skin(ui, card, { radius = th.radius + 2, stroke = th.slotStroke, strokeTh = if th.name == "cartoon-outline" then 3 else 1.5, strokeTr = 0.25 })
+				enlist(ui, card)
 				-- picture well: darker than the card, rarity glow from the bottom, rarity line on top
 				local pic = make("Frame", { Name = "Pic", BackgroundColor3 = darken(th.field, 0.3), BackgroundTransparency = math.max(th.fieldTransparency - 0.2, 0), BorderSizePixel = 0, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, picH), ClipsDescendants = true }, card)
 				corner(pic, th.radius)
@@ -526,51 +607,6 @@ SCREENS.shop = function(ui, stage, data, handle)
 					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), ZIndex = 2, Active = false,
 				}, pic)
 				corner(chip, 8)
-				pad(chip, 6, 0, 6, 0)
-				label(ui, chip, string.upper(it.rarity or "common"), {
-					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), FontFace = th.fontBold, TextSize = 11,
-					TextColor3 = th.ink, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 2,
-				})
-				if it.badge then
-					local tag: any = make("Frame", {
-						Name = "Ribbon", BackgroundColor3 = th.danger, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.new(1, 4, 0, 6), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22),
-						ZIndex = 6, Rotation = 8, Active = false,
-					}, card)
-					corner(tag, 6)
-					stroke(tag, if th.name == "cartoon-outline" then th.strokeColor else Color3.new(1, 1, 1), 2, if th.name == "cartoon-outline" then 0 else 0.3)
-					pad(tag, 8, 0, 8, 0)
-					local tl = label(ui, tag, string.upper(tostring(it.badge)), {
-						AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), FontFace = th.fontBold, TextSize = 13,
-						TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6,
-					})
-					make("UIStroke", { Color = darken(th.danger, 0.5), Thickness = 1.5 }, tl)
-				end
-				label(ui, card, it.name or "", { Name = "ItemName", Position = UDim2.fromOffset(8, picH + 14), Size = UDim2.new(1, -16, 0, 20), FontFace = th.fontBold, TextSize = th.sizeBody - 1, TextColor3 = th.fieldText, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
-				local pr = make("Frame", { Name = "Price", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, picH + 36), Size = UDim2.new(1, 0, 0, 20) }, card)
-				local pl = list(pr, false, 5)
-				pl.HorizontalAlignment = Enum.HorizontalAlignment.Center
-				pl.VerticalAlignment = Enum.VerticalAlignment.Center
-				local free = (it.price or 0) <= 0
-				if not free then ui:Icon(pr, currency, { size = 18 }) end
-				label(ui, pr, if free then "FREE" else commas(it.price or 0), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), FontFace = th.fontBold, TextColor3 = if coins >= (it.price or 0) then th.fieldText else th.danger, LayoutOrder = 2 })
-				local owned = it.owned == true
-				cards[it.id or tostring(order)] = ui:Button(card, {
-					text = if owned then "Owned" else "Buy", icon = if owned then "check" else nil, variant = "success", disabled = owned,
-					position = UDim2.new(0, 8, 1, -8), anchor = Vector2.new(0, 1), size = UDim2.new(1, -16, 0, 50), name = "Buy",
-					onClick = function() buy(it) end,
-				})
-			end
-		end
-	end
-	local tabBar = if tabs then ui:TabBar(body, { tabs = tabs, onChange = function(_, name) shown = name; build() end }) else nil
-	build()
-	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
-	refit()
-	handle.Widgets = { Window = win, Tabs = tabBar, Cards = cards, Buy = buy, Coins = coinLabel }
-end
-
-SCREENS.settings = function(ui, stage, data, handle)
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -584,7 +620,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20083:390482868", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20056:1599544166", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")

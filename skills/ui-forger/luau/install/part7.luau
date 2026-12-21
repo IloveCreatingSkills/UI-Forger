@@ -2,6 +2,77 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). This is the last part.
 local PART, PARTS = 7, 7
 local CODE = [====[
+		local order = 0
+		local rightW = if narrow then 96 else 128
+		local wellW = if narrow then 44 else 56
+		local midX = wellW + 22
+		for _, q in quests do
+			if squash(shown) == "all" or (q.category ~= nil and squash(q.category) == squash(shown)) then
+				order += 1
+				local done = q.progress >= q.goal
+				local ready = done and not q.claimed
+				local row: any = make("Frame", {
+					Name = "Quest_" .. q.id, BackgroundColor3 = if cartoon then Color3.new(1, 1, 1) else th.field,
+					BackgroundTransparency = if cartoon then 0.35 elseif th.name == "glass" then 0.72 else 0.45,
+					BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 84), LayoutOrder = order,
+				}, scroll)
+				skin(ui, row, {
+					radius = th.radius + 2, stroke = if ready then (if cartoon then th.success else th.accent) else th.slotStroke,
+					strokeTh = if ready then 2 else 1, strokeTr = if ready then 0 else 0.5,
+				})
+				enlist(ui, row)
+				local well: any = make("Frame", {
+					Name = "IconWell", BackgroundColor3 = darken(th.field, 0.25), BackgroundTransparency = math.max(th.fieldTransparency - 0.1, 0),
+					BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(wellW, wellW),
+				}, row)
+				corner(well, th.radius)
+				local ic = ui:Icon(well, q.icon, { size = math.floor(wellW * 0.64) })
+				ic.AnchorPoint = Vector2.new(0.5, 0.5)
+				ic.Position = UDim2.fromScale(0.5, 0.5)
+				local mid = make("Frame", { Name = "Text", BackgroundTransparency = 1, Position = UDim2.fromOffset(midX, 8), Size = UDim2.new(1, -(midX + rightW + 22), 1, -16) }, row)
+				label(ui, mid, q.name, { Name = "QuestName", Size = UDim2.new(1, 0, 0, 22), FontFace = th.fontBold, TextSize = th.sizeBody, TextTruncate = Enum.TextTruncate.AtEnd })
+				if q.description then
+					label(ui, mid, q.description, {
+						Name = "Desc", Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 18), FontFace = th.fontRegular,
+						TextSize = th.sizeSmall, TextColor3 = th.textDim, TextTruncate = Enum.TextTruncate.AtEnd,
+					})
+				end
+				local bar = ui:ProgressBar(mid, {
+					value = q.progress / q.goal, color = if done then th.success else th.accent,
+					text = `{commas(q.progress)} / {commas(q.goal)}`, height = 20, name = "Progress",
+				})
+				bar.Root.AnchorPoint = Vector2.new(0, 1)
+				bar.Root.Position = UDim2.fromScale(0, 1)
+				local right = make("Frame", { Name = "Right", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(rightW, 70) }, row)
+				if q.reward then
+					local chip = make("Frame", { Name = "Reward", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22) }, right)
+					local cl = list(chip, false, 4)
+					cl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+					cl.VerticalAlignment = Enum.VerticalAlignment.Center
+					ui:Icon(chip, currency, { size = 18 })
+					label(ui, chip, "+" .. commas(q.reward), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), FontFace = th.fontBold, TextSize = th.sizeBody - 1, LayoutOrder = 2 })
+				end
+				buttons[q.id] = ui:Button(right, {
+					text = if q.claimed then "Claimed" elseif done then "Claim" else `{math.floor(q.progress / q.goal * 100)}%`,
+					icon = if q.claimed then "check" else nil, variant = if ready then "success" else "secondary",
+					disabled = not ready, anchor = Vector2.new(0, 1), position = UDim2.fromScale(0, 1),
+					size = UDim2.new(1, 0, 0, MIN_TOUCH), name = "Claim", onClick = function() claim(q) end,
+				})
+				if ready and not ui.cta then
+					ui.cta = buttons[q.id]
+				end
+			end
+		end
+	end
+	local tabBar = if tabs then ui:TabBar(body, { tabs = tabs, onChange = function(_, name) shown = name; build() end }) else nil
+	onSize(ui, scroll, function()
+		local now = scroll.AbsoluteSize.X > 0 and scroll.AbsoluteSize.X < 440
+		if now ~= narrow or #scroll:GetChildren() <= 2 then
+			narrow = now
+			build()
+		end
+	end)
+	handle.Widgets = { Window = win, Tabs = tabBar, Buttons = buttons, Claim = claim }
 end
 
 -- Pause menu: a column of big buttons (two columns on short screens).
@@ -59,6 +130,10 @@ SCREENS.pause = function(ui, stage, data, handle)
 				end
 			end,
 		})
+		enlist(ui, widgets[name].Root)
+		if i == 1 then
+			ui.cta = widgets[name]
+		end
 	end
 	-- the window fits its buttons; short screens (landscape phones) get two columns
 	local root: any = win.Root
@@ -97,7 +172,7 @@ export type MountOptions = {
 	backdrop: boolean?, -- paint a theme background behind the screen (default false)
 	dim: boolean?, -- darken the game behind a menu (default true, PlayerGui only)
 	blur: boolean?, -- blur the 3D view behind a menu (default true, PlayerGui only)
-	animate: boolean?, -- short open and close pop (default true)
+	animate: boolean?, -- open/close pop, cards popping in, claim burst, main-button pulse (default true; off with reduced motion)
 	displayOrder: number?,
 	name: string?,
 }
@@ -139,6 +214,13 @@ function Kit.mount(parent: Instance, opts: MountOptions?): Handle
 	end
 	local data = normalizeData(screen, rawData)
 	local ui = Kit.new(o.theme or "flat-modern")
+	local reduced = false
+	pcall(function()
+		reduced = GuiService.ReducedMotionEnabled
+	end)
+	local motion = o.animate ~= false and not reduced
+	ui.motion = motion
+	ui.stagger = if motion then {} else nil
 	local gui: Instance
 	local stage: any
 	if parent:IsA("GuiObject") then
@@ -207,17 +289,37 @@ function Kit.mount(parent: Instance, opts: MountOptions?): Handle
 		end,
 	}
 	build(ui, stage, data, handle)
-	-- open with a short pop of the window (not for the HUD, not with reduced motion)
-	local reduced = false
-	pcall(function()
-		reduced = GuiService.ReducedMotionEnabled
-	end)
+	-- open with a short pop of the window (not for the HUD), then the cards and
+	-- rows one after another; the screen's main button breathes until it is used
 	local w: any = handle.Widgets.Window or (handle.Widgets.Dialog and handle.Widgets.Dialog.Window)
-	if o.animate ~= false and not reduced and w and w.Root then
+	if motion and w and w.Root then
 		local p = make("UIScale", { Scale = 0.9 }, w.Root)
 		pop = p
 		ui.pop = p
 		tween(p, { Scale = 1 }, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+	end
+	for i, it in ui.stagger or {} do
+		if it.Parent then
+			local sc = it:FindFirstChildOfClass("UIScale") or make("UIScale", nil, it)
+			tween(sc, { Scale = 0.6 }, TweenInfo.new(0)) -- also stops a state tween on the same scale
+			task.delay(0.05 + math.min(i - 1, 12) * 0.035, function()
+				if sc.Parent then
+					tween(sc, { Scale = 1 }, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+				end
+			end)
+		end
+	end
+	ui.stagger = nil
+	local cta: any = ui.cta
+	local face: any = if motion and cta and cta.GetState() ~= "disabled" then cta.Face else nil
+	local sc: any = face and face:FindFirstChildOfClass("UIScale")
+	if sc then
+		-- any state change (hover, press, disable) tweens this scale too, which ends the pulse
+		local pulse = TweenService:Create(sc, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.045 })
+		pulse:Play()
+		ui.maid:give(function()
+			pulse:Cancel()
+		end)
 	end
 	return handle
 end
@@ -338,6 +440,15 @@ function Kit.selfTest(): (boolean, string)
 			Coins = "1,200", items = { "Laser Gun", { Name = "Mana Potion", Price = "1.5k", Rarity = "EPIC" }, { name = "Mystery", icon = "nope" } },
 		} }).Destroy()
 	end)
+	try("motion", function()
+		for _, s in { "rewards", "quests", "pause", "inventory", "shop", "settings" } do
+			local h = Kit.mount(host, { theme = "cartoon-outline", screen = s })
+			if s == "rewards" then
+				h.Widgets.Claim.Click()
+			end
+			h.Destroy()
+		end
+	end)
 	quiet = false
 	host:Destroy()
 	local ok = #failures == 0
@@ -381,7 +492,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "12145:652127178", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "16553:92165050", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")
@@ -389,7 +500,7 @@ if done ~= nil then
 	assert(done == PART - 1, "UIForgerKit: send install part " .. (done + 1) .. " first")
 	m.Source ..= CODE
 end
-assert(sig(m.Source) == "134991:869602081", "UIForgerKit: the module does not match. Send part 1 again, then every part in order.")
+assert(sig(m.Source) == "139483:1436474505", "UIForgerKit: the module does not match. Send part 1 again, then every part in order.")
 m:SetAttribute("UIForgerInstall", nil)
 local loaded, Kit = pcall(require, m)
 assert(loaded, "UIForgerKit did not load: " .. tostring(Kit))

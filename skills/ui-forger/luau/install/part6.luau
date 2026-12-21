@@ -2,6 +2,51 @@
 -- code of ONE execute_luau call (datamodel_type "Edit"). Then send part 7.
 local PART, PARTS = 6, 7
 local CODE = [====[
+				pad(chip, 6, 0, 6, 0)
+				label(ui, chip, string.upper(it.rarity or "common"), {
+					AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 17), FontFace = th.fontBold, TextSize = 11,
+					TextColor3 = th.ink, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 2,
+				})
+				if it.badge then
+					local tag: any = make("Frame", {
+						Name = "Ribbon", BackgroundColor3 = th.danger, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, 4, 0, 6), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22),
+						ZIndex = 6, Rotation = 8, Active = false,
+					}, card)
+					corner(tag, 6)
+					stroke(tag, if th.name == "cartoon-outline" then th.strokeColor else Color3.new(1, 1, 1), 2, if th.name == "cartoon-outline" then 0 else 0.3)
+					pad(tag, 8, 0, 8, 0)
+					local tl = label(ui, tag, string.upper(tostring(it.badge)), {
+						AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), FontFace = th.fontBold, TextSize = 13,
+						TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6,
+					})
+					make("UIStroke", { Color = darken(th.danger, 0.5), Thickness = 1.5 }, tl)
+				end
+				label(ui, card, it.name or "", { Name = "ItemName", Position = UDim2.fromOffset(8, picH + 14), Size = UDim2.new(1, -16, 0, 20), FontFace = th.fontBold, TextSize = th.sizeBody - 1, TextColor3 = th.fieldText, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
+				local pr = make("Frame", { Name = "Price", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, picH + 36), Size = UDim2.new(1, 0, 0, 20) }, card)
+				local pl = list(pr, false, 5)
+				pl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+				pl.VerticalAlignment = Enum.VerticalAlignment.Center
+				local free = (it.price or 0) <= 0
+				if not free then ui:Icon(pr, currency, { size = 18 }) end
+				label(ui, pr, if free then "FREE" else commas(it.price or 0), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), FontFace = th.fontBold, TextColor3 = if coins >= (it.price or 0) then th.fieldText else th.danger, LayoutOrder = 2 })
+				local owned = it.owned == true
+				cards[it.id or tostring(order)] = ui:Button(card, {
+					text = if owned then "Owned" else "Buy", icon = if owned then "check" else nil, variant = "success", disabled = owned,
+					position = UDim2.new(0, 8, 1, -8), anchor = Vector2.new(0, 1), size = UDim2.new(1, -16, 0, 50), name = "Buy",
+					onClick = function() buy(it) end,
+				})
+			end
+		end
+	end
+	local tabBar = if tabs then ui:TabBar(body, { tabs = tabs, onChange = function(_, name) shown = name; build() end }) else nil
+	build()
+	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
+	refit()
+	handle.Widgets = { Window = win, Tabs = tabBar, Cards = cards, Buy = buy, Coins = coinLabel }
+end
+
+SCREENS.settings = function(ui, stage, data, handle)
 	local th = themeOf(ui)
 	local toggles: { { [string]: any } } = pick(data, "toggles", {
 		{ id = "music", label = "Music", value = true, icon = "music" }, { id = "sfx", label = "Sound effects", value = true, icon = "sound" },
@@ -62,6 +107,7 @@ local CODE = [====[
 		}, scroll)
 		corner(f, th.radius)
 		pad(f, 12, 0, 10, 0)
+		enlist(ui, f)
 		if not anyIcon then
 			return f, 0
 		end
@@ -88,10 +134,11 @@ local CODE = [====[
 	header("Controls")
 	for _, s in sliders do
 		local row, x = strip(s, 56)
-		label(ui, row, s.label, { Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0.34, -x, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+		-- narrow rows: a label of several words wraps onto two lines, one long word gets "..."
+		label(ui, row, s.label, { Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0.4, -x, 1, 0), TextWrapped = string.find(s.label, " ", 1, true) ~= nil, TextTruncate = Enum.TextTruncate.AtEnd })
 		local val = label(ui, row, tostring(s.value), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 44, 1, 0), TextXAlignment = Enum.TextXAlignment.Right, FontFace = th.fontBold })
 		widgets[s.id] = ui:Slider(row, {
-			min = s.min, max = s.max, value = s.value, step = s.step, position = UDim2.fromScale(0.34, 0), size = UDim2.new(0.66, -50, 1, 0),
+			min = s.min, max = s.max, value = s.value, step = s.step, position = UDim2.fromScale(0.4, 0), size = UDim2.new(0.6, -50, 1, 0),
 			onChange = function(v)
 				val.Text = tostring(v)
 				if data.onChange then data.onChange(s.id, v) end
@@ -156,8 +203,8 @@ SCREENS.hud = function(ui, stage, data, handle)
 	ui:Icon(coins, data.currency or "coin", { size = 28 })
 	label(ui, coins, commas(pick(data, "coins", 1250)), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 44), FontFace = th.fontBold, TextSize = th.sizeTitle, LayoutOrder = 2 })
 	-- right: menu buttons
-	local menu = make("Frame", { Name = "Menu", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(52, 204) }, frame)
-	list(menu, true, 12)
+	local menu: any = make("Frame", { Name = "Menu", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(52, 204) }, frame)
+	local menuList = list(menu, true, 12)
 	local buttons: { [string]: ButtonHandle } = {}
 	for i, name in { "backpack", "cart", "gear" } do
 		buttons[name] = ui:IconButton(menu, { icon = name, size = UDim2.fromOffset(52, 56), layoutOrder = i, name = "Menu_" .. name, variant = if name == "gear" then "secondary" else "primary", onClick = if data.onMenu then function() data.onMenu(name) end else nil })
@@ -176,6 +223,24 @@ SCREENS.hud = function(ui, stage, data, handle)
 		slots[i] = s
 	end
 	if slots[1] then slots[1].SetSelected(true) end
+	-- short screens (landscape phones): the menu turns into a row under the coins, clear of
+	-- the jump button; on a touch screen held upright the hotbar sits above the jump button
+	onSize(ui, frame, function()
+		local s = frame.AbsoluteSize
+		if s.X <= 0 then
+			return
+		end
+		local short = s.Y < 460
+		local touch = false
+		pcall(function()
+			touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		end)
+		menuList.FillDirection = if short then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+		menu.AnchorPoint = Vector2.new(1, if short then 0 else 0.5)
+		menu.Position = if short then UDim2.new(1, 0, 0, 56) else UDim2.fromScale(1, 0.5)
+		menu.Size = if short then UDim2.fromOffset(3 * 52 + 2 * 12, 56) else UDim2.fromOffset(52, 204)
+		bar.Position = UDim2.new(0.5, 0, 1, if touch and s.Y > s.X then -96 else 0)
+	end)
 	handle.Widgets = { Health = hpBar, Energy = enBar, Buttons = buttons, Hotbar = slots }
 end
 
@@ -236,6 +301,7 @@ SCREENS.rewards = function(ui, stage, data, handle)
 			TextSize = th.sizeSmall, TextColor3 = th.fieldTextDim, TextXAlignment = Enum.TextXAlignment.Center,
 		})
 		local ic = ui:Icon(card, it.icon or "gift", { size = 48 })
+		ic.Name = "Item"
 		ic.AnchorPoint = Vector2.new(0.5, 0.5)
 		ic.Position = UDim2.fromScale(0.5, 0.5)
 		ic.Size = UDim2.fromScale(if big then 0.5 else 0.44, if big then 0.5 else 0.44)
@@ -249,17 +315,9 @@ SCREENS.rewards = function(ui, stage, data, handle)
 		local check: any = make("Frame", { Name = "Check", BackgroundColor3 = th.success, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(36, 36), ZIndex = 5, Active = false }, card)
 		corner(check, 18)
 		stroke(check, th.ink, 2, 0)
-		local mark = ui:Icon(check, "check", { size = 22, color = th.ink })
-		mark.AnchorPoint = Vector2.new(0.5, 0.5)
-		mark.Position = UDim2.fromScale(0.5, 0.5)
-		-- the glyph stays above the badge even in a ScreenGui with Global ZIndex
-		for _, d in mark:GetDescendants() do
-			if d:IsA("GuiObject") then
-				d.ZIndex = 6
-			end
-		end
-		mark.ZIndex = 6
+		liftZ(ui:Icon(check, "check", { size = 22, color = th.ink, position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) }), 6)
 		cards[i] = card
+		enlist(ui, card)
 	end
 	local foot: any = make("Frame", { Name = "Footer", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, FOOT) }, body)
 	local note = label(ui, foot, "", { Name = "Note", Size = UDim2.new(0.55, -8, 1, 0), TextColor3 = th.textDim, TextSize = th.sizeSmall, TextWrapped = true })
@@ -284,6 +342,7 @@ SCREENS.rewards = function(ui, stage, data, handle)
 			end
 			card.Dim.Visible = state == "claimed"
 			card.Check.Visible = state == "claimed"
+			card.Item.Visible = state ~= "claimed"
 			card.Day.Text = if state == "today" then "TODAY" else `DAY {i}`
 			card.Day.TextColor3 = if state == "today" then (if cartoon then th.success else th.accent) else th.fieldTextDim
 		end
@@ -305,12 +364,14 @@ SCREENS.rewards = function(ui, stage, data, handle)
 			end
 			claimed = day
 			paint()
+			burst(ui, cards[day])
 			if data.onClaim then
 				data.onClaim(day, rewards[day])
 			end
 		end,
 	})
 	paint()
+	ui.cta = claimBtn
 	if nextIn then
 		local t0, base = os.clock(), nextIn
 		task.spawn(function()
@@ -383,6 +444,7 @@ SCREENS.quests = function(ui, stage, data, handle)
 			data.onClaim(q)
 		end
 		build()
+		burst(ui, scroll:FindFirstChild("Quest_" .. q.id))
 	end
 	build = function()
 		for _, c in scroll:GetChildren() do
@@ -391,73 +453,6 @@ SCREENS.quests = function(ui, stage, data, handle)
 			end
 		end
 		table.clear(buttons)
-		local order = 0
-		local rightW = if narrow then 96 else 128
-		local wellW = if narrow then 44 else 56
-		local midX = wellW + 22
-		for _, q in quests do
-			if squash(shown) == "all" or (q.category ~= nil and squash(q.category) == squash(shown)) then
-				order += 1
-				local done = q.progress >= q.goal
-				local ready = done and not q.claimed
-				local row: any = make("Frame", {
-					Name = "Quest_" .. q.id, BackgroundColor3 = if cartoon then Color3.new(1, 1, 1) else th.field,
-					BackgroundTransparency = if cartoon then 0.35 elseif th.name == "glass" then 0.72 else 0.45,
-					BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 84), LayoutOrder = order,
-				}, scroll)
-				skin(ui, row, {
-					radius = th.radius + 2, stroke = if ready then (if cartoon then th.success else th.accent) else th.slotStroke,
-					strokeTh = if ready then 2 else 1, strokeTr = if ready then 0 else 0.5,
-				})
-				local well: any = make("Frame", {
-					Name = "IconWell", BackgroundColor3 = darken(th.field, 0.25), BackgroundTransparency = math.max(th.fieldTransparency - 0.1, 0),
-					BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(wellW, wellW),
-				}, row)
-				corner(well, th.radius)
-				local ic = ui:Icon(well, q.icon, { size = math.floor(wellW * 0.64) })
-				ic.AnchorPoint = Vector2.new(0.5, 0.5)
-				ic.Position = UDim2.fromScale(0.5, 0.5)
-				local mid = make("Frame", { Name = "Text", BackgroundTransparency = 1, Position = UDim2.fromOffset(midX, 8), Size = UDim2.new(1, -(midX + rightW + 22), 1, -16) }, row)
-				label(ui, mid, q.name, { Name = "QuestName", Size = UDim2.new(1, 0, 0, 22), FontFace = th.fontBold, TextSize = th.sizeBody, TextTruncate = Enum.TextTruncate.AtEnd })
-				if q.description then
-					label(ui, mid, q.description, {
-						Name = "Desc", Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 18), FontFace = th.fontRegular,
-						TextSize = th.sizeSmall, TextColor3 = th.textDim, TextTruncate = Enum.TextTruncate.AtEnd,
-					})
-				end
-				local bar = ui:ProgressBar(mid, {
-					value = q.progress / q.goal, color = if done then th.success else th.accent,
-					text = `{commas(q.progress)} / {commas(q.goal)}`, height = 20, name = "Progress",
-				})
-				bar.Root.AnchorPoint = Vector2.new(0, 1)
-				bar.Root.Position = UDim2.fromScale(0, 1)
-				local right = make("Frame", { Name = "Right", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(rightW, 70) }, row)
-				if q.reward then
-					local chip = make("Frame", { Name = "Reward", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22) }, right)
-					local cl = list(chip, false, 4)
-					cl.HorizontalAlignment = Enum.HorizontalAlignment.Center
-					cl.VerticalAlignment = Enum.VerticalAlignment.Center
-					ui:Icon(chip, currency, { size = 18 })
-					label(ui, chip, "+" .. commas(q.reward), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), FontFace = th.fontBold, TextSize = th.sizeBody - 1, LayoutOrder = 2 })
-				end
-				buttons[q.id] = ui:Button(right, {
-					text = if q.claimed then "Claimed" elseif done then "Claim" else `{math.floor(q.progress / q.goal * 100)}%`,
-					icon = if q.claimed then "check" else nil, variant = if ready then "success" else "secondary",
-					disabled = not ready, anchor = Vector2.new(0, 1), position = UDim2.fromScale(0, 1),
-					size = UDim2.new(1, 0, 0, MIN_TOUCH), name = "Claim", onClick = function() claim(q) end,
-				})
-			end
-		end
-	end
-	local tabBar = if tabs then ui:TabBar(body, { tabs = tabs, onChange = function(_, name) shown = name; build() end }) else nil
-	onSize(ui, scroll, function()
-		local now = scroll.AbsoluteSize.X > 0 and scroll.AbsoluteSize.X < 440
-		if now ~= narrow or #scroll:GetChildren() <= 2 then
-			narrow = now
-			build()
-		end
-	end)
-	handle.Widgets = { Window = win, Tabs = tabBar, Buttons = buttons, Claim = claim }
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -471,7 +466,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20248:2064258383", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20296:1038200481", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local m: any = RS:FindFirstChild("UIForgerKit")
 assert(m and m:IsA("ModuleScript"), "UIForgerKit: send install part 1 first")
 local done = m:GetAttribute("UIForgerInstall")

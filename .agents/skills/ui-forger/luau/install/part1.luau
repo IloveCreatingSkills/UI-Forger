@@ -424,6 +424,7 @@ type IconCtx = {
 	ink: Color3,
 	strokes: { { inst: any, frac: number } },
 	outline: number, -- > 0 while drawing the dark outline pass: every shape grows by this much
+	cut: Color3, -- marks drawn on the icon's own fill: ink on light fills, white on dark ones
 }
 
 -- Item and colour icons get a dark outline pass first, so pale shapes read on
@@ -599,7 +600,6 @@ local ICONS: { [string]: (IconCtx) -> () } = {
 		local outer, inner = 0.33 * math.sqrt(2), 0.25 * math.sqrt(2)
 		ibox(ic, 0.17, 0.1, 0.66, 0.42, rim, 0.16)
 		ibox(ic, 0.5 - outer / 2, 0.5 - outer / 2, outer, outer, rim, 0.12, 45)
-		ibox(ic, 0.25, 0.18, 0.5, 0.34, ic.color, 0.12)
 ]====]
 local function sig(s: string): string
 	local h, n = 0, 0
@@ -613,7 +613,7 @@ local function sig(s: string): string
 	return n .. ":" .. h
 end
 local RS = game:GetService("ReplicatedStorage")
-assert(sig(CODE) == "20778:221581549", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
+assert(sig(CODE) == "20810:1082550859", "UIForgerKit install part " .. PART .. " was not copied exactly. Read the file again and send it unchanged.")
 local old = RS:FindFirstChild("UIForgerKit")
 if old then
 	old:Destroy()

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.1 (motion, phones and icons; version number unchanged)
+
+- Motion, on by default and off with `animate = false` or the player's reduced-motion setting: cards, rows and slots pop in one after another when a screen opens; claiming a daily reward or a quest plays a short burst (flash, ring and rays, gone after 0.6 s); the screen's main button (rewards Claim, the first ready quest's Claim, pause Resume) pulses gently until it is hovered, pressed or disabled. Nothing keeps running after `Close()` or `Destroy()`.
+- Icons: marks drawn on an icon's own fill (lock, home, info, warning, question) turn white on dark fills, so the cartoon pause "Help" icon is no longer a plain dark disc. Rocket and pickaxe redrawn so they read at small sizes. Still 55 icons.
+- Rewards: claimed days show only a check (the reward icon hides). Locked (`disabled`) slots show a padlock.
+- Phones: on short screens the HUD menu buttons form a row under the coins, clear of the jump button; on a touch screen held upright the hotbar sits above the jump button. Settings slider labels get more room and wrap onto two lines.
+- Checked in Studio: self-test 303 of 303 (new motion check); all 8 screens in the 4 themes on a desktop-size view; every screen and theme on a simulated iPhone 17 Pro in landscape (750x381) and portrait (401x778) with a script that looks for cut-off buttons and labels (none left); the check-mark fix in ScreenGuis with Global and Sibling ZIndex; the animations read back in a playtest. New 0.5.0 pictures in `docs/img/luau_*.jpg`. Not blind-tested yet.
+
 ## v0.5.0 (Luau kit for one-prompt use by small models)
 
 - Install through the Studio MCP in 7 parts (`skills/ui-forger/luau/install/`, made by `scripts/make_luau_install.py`); each part checks itself, the last loads the module and runs `Kit.selfTest()`.
